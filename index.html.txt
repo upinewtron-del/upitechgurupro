@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termodinamika - PPT & Virtual Lab</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        
+        .top-nav { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); color: white; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 500; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .nav-btn { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;}
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-btn.active { background: #38bdf8; border-color: #38bdf8; color: #0f172a; }
+        .nav-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .nav-container::-webkit-scrollbar { display: none; }
+
+        #main-content { position: relative; width: 100vw; height: 100vh; padding-top: 70px; }
+        .tab-section { display: none; width: 100%; height: 100%; overflow: hidden; }
+        .tab-section.active { display: block; }
+
+        #materi-slider { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .slide { flex: 0 0 100vw; height: 100%; padding: 40px 6vw; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; background-color: #ffffff; }
+        .slide-dark { background-color: #0f172a; color: white; }
+        .slide-title { font-family: 'Merriweather', serif; font-size: 42px; font-weight: 700; margin-bottom: 10px; color: #0f172a; line-height: 1.2; }
+        .slide-dark .slide-title { color: #f8fafc; }
+        .slide-subtitle { font-size: 20px; color: #64748b; border-bottom: 3px solid #38bdf8; padding-bottom: 15px; margin-bottom: 20px; display: inline-block; }
+        .slide-dark .slide-subtitle { color: #94a3b8; }
+        
+        .arrow-btn { position: fixed; top: 50%; transform: translateY(-50%); background: white; border: 1px solid #e2e8f0; width: 50px; height: 50px; border-radius: 25px; cursor: pointer; z-index: 100; font-size: 20px; color: #0f172a; box-shadow: 0 10px 25px rgba(0,0,0,0.1); transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .arrow-btn:hover { background: #38bdf8; color: white; border-color: #38bdf8; transform: translateY(-50%) scale(1.1); }
+        .arrow-left { left: 20px; } .arrow-right { right: 20px; }
+
+        #drawing-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; background: transparent; }
+        #drawing-canvas.active { pointer-events: auto; cursor: crosshair; }
+        .toolbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; padding: 10px 20px; border-radius: 9999px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid #334155; display: flex; gap: 15px; z-index: 9999; align-items: center; }
+        .tb-btn { background: none; border: none; cursor: pointer; padding: 10px; border-radius: 50%; transition: all 0.2s; color: #cbd5e1; }
+        .tb-btn:hover { background: #334155; color: #38bdf8; }
+        .tb-btn.active { background: #38bdf8; color: #0f172a; }
+        .color-picker { display: flex; gap: 8px; border-left: 1px solid #475569; padding-left: 15px; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.selected { border-color: white; transform: scale(1.2); box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        .lab-container { width: 100%; height: 100%; padding: 30px 6vw; overflow-y: auto; background-color: #f1f5f9; }
+        .lab-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 24px; }
+        .css-graphic-box { width: 100%; height: 100%; min-height: 350px; background: #f8fafc; border-radius: 16px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        
+        .sys-env-box { position: relative; width: 300px; height: 300px; border: 4px dashed #94a3b8; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; transition: all 0.3s; margin: 0 auto;}
+        .sys-core { width: 150px; height: 150px; background: #e2e8f0; border-radius: 50%; border: 4px solid #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; transition: all 0.5s; position: relative; z-index: 10; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .sys-arrow { position: absolute; font-size: 30px; font-weight: bold; opacity: 0; transition: all 0.5s; z-index: 20; display: flex; align-items: center; gap: 5px; }
+        .sys-arrow.in-q { top: -40px; left: 50%; transform: translateX(-50%) translateY(-20px); color: #ef4444; }
+        .sys-arrow.out-q { bottom: -40px; left: 50%; transform: translateX(-50%) translateY(20px); color: #3b82f6; }
+        .sys-arrow.in-w { left: -60px; top: 50%; transform: translateY(-50%) translateX(-20px); color: #8b5cf6; }
+        .sys-arrow.out-w { right: -60px; top: 50%; transform: translateY(-50%) translateX(20px); color: #10b981; }
+
+        .piston-wrapper { position: relative; width: 150px; height: 250px; border: 4px solid #475569; border-top: none; border-radius: 0 0 12px 12px; background: #f8fafc; margin: 0 auto; overflow: hidden; }
+        .piston-head { position: absolute; top: 50px; left: 0; width: 100%; height: 20px; background: #94a3b8; border: 2px solid #475569; z-index: 10; transition: top 0.1s; }
+        .piston-rod { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); width: 8px; height: 100px; background: #475569; }
+        .gas-volume { position: absolute; bottom: 0; left: 0; width: 100%; height: calc(100% - 70px); background: rgba(56, 189, 248, 0.2); transition: background-color 0.3s; }
+
+        .ac-pipe-flow { stroke-dasharray: 10 10; animation: flowPipe 0.5s linear infinite; animation-play-state: paused; }
+        .ac-pipe-flow.running { animation-play-state: running; }
+        @keyframes flowPipe { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+        .fan-spin { animation: spin 1s linear infinite; animation-play-state: paused; }
+        .fan-spin.running { animation-play-state: running; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .air-wave { opacity: 0; transform: translateY(-10px); transition: all 0.5s; }
+        .air-wave.active { opacity: 1; transform: translateY(10px); animation: waveBlow 1.5s infinite; }
+        @keyframes waveBlow { 0% { opacity: 0; transform: translateY(-10px); } 50% { opacity: 1; transform: translateY(15px); } 100% { opacity: 0; transform: translateY(30px); } }
+
+        /* Partikel Gas 0 Mutlak diperbesar dan di-glow */
+        .particle { position: absolute; width: 12px; height: 12px; background-color: #e0f2fe; border-radius: 50%; box-shadow: 0 0 12px #38bdf8, 0 0 20px #0ea5e9; transition: box-shadow 0.5s, background-color 0.5s; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="text-xl md:text-2xl font-bold flex items-center gap-3">
+            <i class="ph-fill ph-atom text-sky-400 text-3xl"></i> TermoLab
+        </div>
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="switchTab('tab-materi')" id="btn-tab-materi">
+                <i class="ph ph-presentation-chart"></i> Materi Slide
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-sys')" id="btn-tab-lab-sys">
+                <i class="ph ph-arrows-in-line-vertical"></i> Kalor & Sistem
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h1')" id="btn-tab-lab-h1">
+                <i class="ph ph-cylinder"></i> Gas Piston
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h2')" id="btn-tab-lab-h2">
+                <i class="ph ph-thermometer-hot"></i> Aliran Kalor
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-ac')" id="btn-tab-lab-ac">
+                <i class="ph ph-wind"></i> AC (Pendingin)
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h3')" id="btn-tab-lab-h3">
+                <i class="ph ph-snowflake"></i> 0 Mutlak
+            </button>
+        </div>
+    </nav>
+
+    <!-- Tombol Slide Kiri/Kanan -->
+    <button id="arrow-prev" class="arrow-btn arrow-left" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+    <button id="arrow-next" class="arrow-btn arrow-right" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <div id="main-content">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: MATERI (Slider Presentasi)          -->
+        <!-- ========================================== -->
+        <div id="tab-materi" class="tab-section active">
+            <div id="materi-slider">
+
+                <!-- Slide 1: Cover -->
+                <div class="slide slide-dark justify-center items-center text-center">
+                    <i class="ph-fill ph-fire text-sky-400 mb-6" style="font-size: 140px;"></i>
+                    <h1 class="font-['Merriweather'] text-5xl md:text-7xl font-bold mb-6">Termodinamika</h1>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl leading-relaxed">Ilmu yang mempelajari perpindahan energi dalam bentuk kalor dan usaha.</p>
+                    <div class="mt-12 text-slate-400 flex items-center gap-3 bg-slate-800 px-6 py-3 rounded-full">
+                        <i class="fa-solid fa-arrow-left-long"></i> Geser untuk memulai materi <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+                <!-- Slide 2: Sistem & Lingkungan -->
+                <div class="slide">
+                    <h2 class="slide-title">Sistem & Lingkungan</h2>
+                    <p class="slide-subtitle">Klasifikasi batas pengamatan termodinamika</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="text-lg text-slate-700 space-y-4">
+                            <p><strong>Sistem</strong> adalah objek yang diamati. <strong>Lingkungan</strong> adalah segala sesuatu di luar sistem.</p>
+                            <ul class="list-disc pl-6 space-y-3">
+                                <li><strong>Sistem Terbuka:</strong> Pertukaran MASSA dan ENERGI terjadi.</li>
+                                <li><strong>Sistem Tertutup:</strong> Hanya pertukaran ENERGI. Massa tetap.</li>
+                                <li><strong>Sistem Terisolasi:</strong> TIDAK ADA pertukaran massa maupun energi.</li>
+                            </ul>
+                            <div class="mt-6 bg-blue-50 p-4 rounded-xl border border-blue-200">
+                                <h4 class="font-bold text-blue-700 mb-2"><i class="fa-solid fa-lightbulb text-yellow-500"></i> Contoh Sehari-hari:</h4>
+                                <ul class="text-sm space-y-1 text-blue-900">
+                                    <li><strong>Terbuka:</strong> Secangkir kopi panas tanpa tutup (uap air dan panas keluar).</li>
+                                    <li><strong>Tertutup:</strong> Panci presto tertutup rapat (hanya panas yang keluar, massa air tetap).</li>
+                                    <li><strong>Terisolasi:</strong> Termos air panas yang ideal (panas dan air tertahan di dalam).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="css-graphic-box bg-slate-50 border-none shadow-inner">
+                            <div class="flex flex-row gap-6 items-center justify-center w-full h-full">
+                                <!-- Animasi CSS Sistem Terbuka -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-20 h-24 border-4 border-t-0 border-sky-600 rounded-b-xl relative bg-sky-100 flex items-end justify-center">
+                                        <div class="w-full h-1/2 bg-sky-400 opacity-50 rounded-b-lg animate-pulse"></div>
+                                        <div class="absolute -top-6 text-sky-500 flex gap-2">
+                                            <i class="fa-solid fa-arrow-up" title="Massa Keluar"></i>
+                                            <i class="fa-solid fa-fire" title="Energi Keluar"></i>
+                                        </div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Terbuka</span>
+                                </div>
+                                <!-- Animasi CSS Sistem Tertutup -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-20 h-24 border-4 border-emerald-600 rounded-xl relative bg-emerald-100 flex items-end overflow-hidden justify-center">
+                                        <div class="w-full h-1/2 bg-emerald-400 opacity-50"></div>
+                                        <div class="absolute -top-1 w-24 h-2 border-t-4 border-emerald-600"></div>
+                                        <div class="absolute top-2 text-emerald-600">
+                                            <i class="fa-solid fa-fire" title="Energi Keluar"></i>
+                                        </div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Tertutup</span>
+                                </div>
+                                <!-- Animasi CSS Sistem Terisolasi -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-24 h-28 border-8 border-slate-700 rounded-xl relative bg-slate-100 flex items-end overflow-hidden">
+                                        <div class="w-full h-1/2 bg-slate-400 opacity-50"></div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Terisolasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Proses Termodinamika -->
+                <div class="slide">
+                    <h2 class="slide-title">Proses Gas Ideal</h2>
+                    <p class="slide-subtitle">Tabel Perubahan Keadaan Gas & Grafik P-V</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow items-center">
+                        <div class="flex flex-col justify-center space-y-4">
+                            <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                                <table class="w-full text-left text-sm md:text-base">
+                                    <thead class="bg-slate-100 border-b">
+                                        <tr><th class="p-3">Proses</th><th class="p-3">Kondisi Tetap</th><th class="p-3">Karakteristik</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y">
+                                        <tr><td class="p-3 font-bold text-sky-500">Isotermal</td><td class="p-3">Suhu (T)</td><td class="p-3">ΔU = 0, Q = W</td></tr>
+                                        <tr><td class="p-3 font-bold text-emerald-500">Isobarik</td><td class="p-3">Tekanan (P)</td><td class="p-3">W = P × ΔV</td></tr>
+                                        <tr><td class="p-3 font-bold text-amber-500">Isokhorik</td><td class="p-3">Volume (V)</td><td class="p-3">W = 0, Q = ΔU</td></tr>
+                                        <tr><td class="p-3 font-bold text-purple-500">Adiabatik</td><td class="p-3">Kalor (Q=0)</td><td class="p-3">ΔU = -W</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 text-sm text-indigo-900">
+                                <h4 class="font-bold mb-1"><i class="fa-solid fa-globe"></i> Contoh Sehari-hari:</h4>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Isotermal:</strong> Perubahan wujud es menjadi air (suhu tetap 0°C).</li>
+                                    <li><strong>Isobarik:</strong> Memanaskan air dalam panci terbuka (tekanan udara tetap 1 atm).</li>
+                                    <li><strong>Isokhorik:</strong> Memanaskan ban mobil tertutup rapat (vol tetap, tekanan naik).</li>
+                                    <li><strong>Adiabatik:</strong> Pompa sepeda yang ditekan sangat cepat (memanas tanpa melepas kalor).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="css-graphic-box p-6 bg-slate-800 border-slate-700 shadow-xl">
+                             <!-- Grafik PV Menggunakan SVG Langsung -->
+                             <svg viewBox="0 0 100 100" class="w-full h-full text-white">
+                                 <line x1="10" y1="90" x2="90" y2="90" stroke="white" stroke-width="2"/>
+                                 <line x1="10" y1="90" x2="10" y2="10" stroke="white" stroke-width="2"/>
+                                 <text x="5" y="15" fill="white" font-size="6" font-weight="bold">P</text>
+                                 <text x="90" y="98" fill="white" font-size="6" font-weight="bold">V</text>
+                                 
+                                 <line x1="10" y1="30" x2="80" y2="30" stroke="#10b981" stroke-width="2"/>
+                                 <text x="82" y="32" fill="#10b981" font-size="4" font-weight="bold">Isobarik</text>
+                                 
+                                 <line x1="50" y1="90" x2="50" y2="20" stroke="#f59e0b" stroke-width="2"/>
+                                 <text x="52" y="22" fill="#f59e0b" font-size="4" font-weight="bold">Isokhorik</text>
+
+                                 <path d="M 15 20 Q 30 60 80 75" fill="transparent" stroke="#0ea5e9" stroke-width="2"/>
+                                 <text x="82" y="75" fill="#0ea5e9" font-size="4" font-weight="bold">Isotermal</text>
+                                 
+                                 <path d="M 15 35 Q 25 70 50 85" fill="transparent" stroke="#a855f7" stroke-width="2" stroke-dasharray="2,2"/>
+                                 <text x="52" y="87" fill="#a855f7" font-size="4" font-weight="bold">Adiabatik</text>
+                             </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4: Hukum 0 -->
+                <div class="slide slide-dark">
+                    <h2 class="slide-title">Hukum Ke-0 Termodinamika</h2>
+                    <p class="slide-subtitle border-sky-400">Dasar Kesetimbangan Termal</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="text-lg space-y-6 flex flex-col justify-center">
+                            <blockquote class="text-2xl font-['Merriweather'] border-l-4 border-sky-400 pl-6 italic text-sky-200">
+                                "Jika dua sistem berada dalam kesetimbangan termal dengan sistem ketiga, maka ketiganya berada dalam kesetimbangan termal satu sama lain."
+                            </blockquote>
+                            <p class="text-slate-300">Konsep ini memvalidasi penggunaan alat pengukur suhu (Termometer).</p>
+                            <div class="bg-slate-800 p-4 rounded-xl border border-slate-600 mt-4">
+                                <h4 class="font-bold text-sky-400 mb-1"><i class="fa-solid fa-stethoscope"></i> Contoh Sehari-hari:</h4>
+                                <p class="text-sm text-slate-300">Cara kerja Termometer medis. Saat termometer ditempelkan ke tubuh, tubuh berbagi panas hingga suhunya sama. Angka di termometer menunjukkan suhu tubuh sebenarnya.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center gap-4">
+                             <!-- Termometer CSS SVG Visual -->
+                             <div class="flex flex-col items-center gap-2">
+                                 <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                     <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                 </div>
+                                 <span class="font-bold text-rose-400">Objek A (30°C)</span>
+                             </div>
+                             <i class="fa-solid fa-equals text-2xl text-slate-500"></i>
+                             <div class="flex flex-col items-center gap-2">
+                                <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                    <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                </div>
+                                <span class="font-bold text-rose-400">Termometer (30°C)</span>
+                            </div>
+                            <i class="fa-solid fa-equals text-2xl text-slate-500"></i>
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                    <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                </div>
+                                <span class="font-bold text-rose-400">Objek B (30°C)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5: Hukum 1 -->
+                <div class="slide">
+                    <h2 class="slide-title">Hukum Ke-1 Termodinamika</h2>
+                    <p class="slide-subtitle">Kekekalan Energi</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="flex flex-col justify-center space-y-4">
+                            <p class="text-lg text-slate-700">Energi tidak diciptakan atau dimusnahkan. Kalor (Q) yang ditambahkan ke sistem diubah menjadi Perubahan Energi Dalam (ΔU) dan Usaha (W).</p>
+                            
+                            <div class="bg-indigo-50 border-l-8 border-indigo-500 p-6 rounded-r-xl my-2 text-center">
+                                <div style="display: math; font-family: 'Merriweather', serif; font-size: 40px; color: #312e81; font-weight: bold;">
+                                    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>&#916;U</mi><mo>=</mo><mi>Q</mi><mo>-</mo><mi>W</mi></math>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 text-sm text-slate-700">
+                                <div><span class="inline-block w-8 font-bold text-red-500">+Q</span> Sistem terima kalor</div>
+                                <div><span class="inline-block w-8 font-bold text-blue-500">-Q</span> Sistem lepas kalor</div>
+                                <div><span class="inline-block w-8 font-bold text-emerald-500">+W</span> Sistem berekspansi</div>
+                                <div><span class="inline-block w-8 font-bold text-amber-500">-W</span> Sistem dikompresi</div>
+                            </div>
+
+                            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 mt-4">
+                                <h4 class="font-bold text-emerald-700 mb-1"><i class="fa-solid fa-utensils"></i> Contoh Sehari-hari:</h4>
+                                <p class="text-sm text-emerald-900"><strong>Manusia Makan:</strong> Makanan adalah energi masuk (+Q). Sebagian energi dipakai bergerak (+W), sisanya disimpan sebagai lemak/otot (ΔU).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <!-- Visual Engine Piston Inline -->
+                            <div class="w-48 h-64 border-8 border-slate-700 rounded-b-2xl border-t-0 relative bg-slate-100 flex flex-col justify-end shadow-xl">
+                                <div class="w-full h-1/2 bg-red-200 border-t-8 border-slate-600 relative">
+                                    <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-4 h-16 bg-slate-600"></div>
+                                    <div class="absolute inset-0 flex items-center justify-center opacity-50">
+                                        <i class="fa-solid fa-fire text-4xl text-red-500 animate-pulse"></i>
+                                    </div>
+                                </div>
+                                <div class="absolute -left-16 bottom-10 text-red-600 font-bold"><i class="fa-solid fa-arrow-right"></i> +Q</div>
+                                <div class="absolute -top-24 left-1/2 -translate-x-1/2 text-emerald-600 font-bold"><i class="fa-solid fa-arrow-up"></i> +W</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: LAB SISTEM & KALOR                  -->
+        <!-- ========================================== -->
+        <div id="tab-lab-sys" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-arrows-in-line-vertical text-sky-500"></i> Lab: Sistem & Kalor</h2>
+            <p class="text-slate-500 mb-6">Visualisasi interaktif penerapan persamaan Hukum Ke-1 (ΔU = Q - W).</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
+                <div class="lab-card flex flex-col items-center justify-center relative overflow-hidden bg-slate-50 border-dashed border-4 border-slate-300 min-h-[400px]">
+                    <div class="absolute top-4 left-4 text-slate-400 font-bold uppercase tracking-widest">Lingkungan</div>
+                    
+                    <div class="sys-env-box" id="env-box">
+                        <div class="sys-core" id="sys-core">
+                            <span class="text-xs uppercase text-slate-500">Sistem Gas</span>
+                            <span id="sys-u-val" class="text-2xl font-black text-slate-800 mt-1">U = 0 J</span>
+                        </div>
+                        
+                        <!-- Panah Animasi Masuk/Keluar -->
+                        <div id="arr-q-in" class="sys-arrow in-q"><i class="fa-solid fa-arrow-down"></i> +Q</div>
+                        <div id="arr-q-out" class="sys-arrow out-q"><i class="fa-solid fa-arrow-down"></i> -Q</div>
+                        <div id="arr-w-in" class="sys-arrow in-w"><i class="fa-solid fa-arrow-right"></i> -W</div>
+                        <div id="arr-w-out" class="sys-arrow out-w"><i class="fa-solid fa-arrow-right"></i> +W</div>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col">
+                    <h3 class="font-bold text-lg border-b pb-2 mb-4">Panel Kontrol Interaksi</h3>
+                    <p class="text-sm text-slate-600 mb-6">Klik tombol untuk mensimulasikan transfer energi sebesar 50 Joule.</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <button onclick="interactSys('q', 50)" class="bg-red-100 hover:bg-red-200 text-red-700 py-3 rounded-lg font-bold border border-red-300 transition active:scale-95"><i class="fa-solid fa-fire"></i> Beri Kalor (+Q)</button>
+                        <button onclick="interactSys('q', -50)" class="bg-blue-100 hover:bg-blue-200 text-blue-700 py-3 rounded-lg font-bold border border-blue-300 transition active:scale-95"><i class="fa-solid fa-snowflake"></i> Lepas Kalor (-Q)</button>
+                        
+                        <button onclick="interactSys('w', 50)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 py-3 rounded-lg font-bold border border-emerald-300 transition active:scale-95"><i class="fa-solid fa-expand"></i> Sistem Ekspansi (+W)</button>
+                        <button onclick="interactSys('w', -50)" class="bg-amber-100 hover:bg-amber-200 text-amber-700 py-3 rounded-lg font-bold border border-amber-300 transition active:scale-95"><i class="fa-solid fa-compress"></i> Sistem Dikompresi (-W)</button>
+                    </div>
+
+                    <div class="bg-slate-800 text-white p-6 rounded-xl text-center flex-grow flex flex-col justify-center">
+                        <div class="text-sm text-slate-400 mb-2">Persamaan Hukum Ke-1</div>
+                        <div class="text-3xl font-mono tracking-widest font-bold">
+                            ΔU = <span id="math-q" class="text-red-400">0</span> - <span id="math-w" class="text-emerald-400">0</span>
+                        </div>
+                        <div class="text-2xl mt-4 border-t border-slate-600 pt-4">
+                            ΔU = <strong id="math-u" class="text-sky-400">0 J</strong>
+                        </div>
+                    </div>
+                    <button onclick="resetSys()" class="mt-4 w-full bg-slate-200 text-slate-700 py-2 rounded-lg font-bold hover:bg-slate-300">Reset Sistem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: LAB PISTON GAS IDEAL (HUKUM 1)      -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h1" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-cylinder text-sky-500"></i> Lab: Gas Ideal (Hukum 1)</h2>
+            <p class="text-slate-500 mb-6">Eksperimen PV = nRT dan proses termodinamika pada gas silinder tertutup.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow h-[75%]">
+                <div class="lab-card flex flex-col">
+                    <div class="flex-grow relative flex justify-center items-center py-4 bg-slate-50 rounded-xl border mb-6">
+                        <div class="piston-wrapper">
+                            <div id="l1-piston" class="piston-head"><div class="piston-rod"></div></div>
+                            <div id="l1-gas" class="gas-volume"></div>
+                        </div>
+                    </div>
+                    
+                    <label class="flex justify-between text-sm font-bold mb-2">
+                        <span class="text-slate-600">Tarik Piston (Atur Volume)</span>
+                        <span id="l1-v-disp" class="text-sky-600">50 L</span>
+                    </label>
+                    <input type="range" id="l1-slider" min="20" max="100" value="50" class="w-full h-2 bg-slate-300 rounded-lg cursor-pointer accent-sky-500 mb-6">
+                    
+                    <div class="flex gap-3">
+                        <button id="l1-btn-heat" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-xl font-bold shadow transition active:scale-95"><i class="fa-solid fa-fire"></i> Tahan: Panaskan</button>
+                        <button id="l1-btn-cool" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl font-bold shadow transition active:scale-95"><i class="fa-solid fa-snowflake"></i> Tahan: Dinginkan</button>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col">
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-indigo-50 p-3 rounded-xl text-center border border-indigo-100">
+                            <div class="text-[10px] font-bold text-indigo-400 uppercase">Tekanan (P)</div>
+                            <div class="text-xl font-black text-indigo-700"><span id="l1-val-p">1.00</span></div>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-xl text-center border border-emerald-100">
+                            <div class="text-[10px] font-bold text-emerald-400 uppercase">Volume (V)</div>
+                            <div class="text-xl font-black text-emerald-700"><span id="l1-val-v">50.0</span></div>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-xl text-center border border-rose-100">
+                            <div class="text-[10px] font-bold text-rose-400 uppercase">Suhu (T)</div>
+                            <div class="text-xl font-black text-rose-700"><span id="l1-val-t">300</span></div>
+                        </div>
+                    </div>
+                    <div class="flex-grow w-full relative min-h-[250px]">
+                        <canvas id="pvChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: LAB ALIRAN KALOR (HUKUM 2 DASAR)    -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h2" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-thermometer-hot text-sky-500"></i> Lab: Arah Kalor (Hukum 2)</h2>
+            <p class="text-slate-500 mb-6">Pencapaian kesetimbangan termal melalui kontak konduktor pada sistem terisolasi.</p>
+            
+            <div class="lab-card flex-grow flex flex-col items-center justify-center relative p-10 bg-slate-900 border-none shadow-2xl min-h-[450px]">
+                <p id="h2-desc" class="text-slate-400 mb-10 text-center max-w-xl text-lg">Benda panas belum terhubung ke benda dingin.</p>
+
+                <div class="flex items-center justify-center gap-2 w-full max-w-2xl mb-12">
+                    <div id="h2-hot" class="w-32 h-40 bg-red-600 rounded-xl flex flex-col items-center justify-center text-white border-2 border-red-400 transition-colors duration-[2s] shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+                        <i class="fa-solid fa-fire text-3xl mb-2"></i>
+                        <span id="h2-t-hot" class="text-2xl font-bold">80°C</span>
+                    </div>
+                    
+                    <div class="flex-grow h-8 bg-slate-700 rounded-full relative overflow-hidden flex items-center justify-center">
+                        <div id="h2-flow" class="flex gap-4 text-red-400 text-2xl opacity-0 transition-opacity">
+                            <i class="fa-solid fa-chevron-right animate-pulse"></i>
+                            <i class="fa-solid fa-chevron-right animate-pulse" style="animation-delay: 0.2s"></i>
+                            <i class="fa-solid fa-chevron-right animate-pulse" style="animation-delay: 0.4s"></i>
+                        </div>
+                    </div>
+
+                    <div id="h2-cold" class="w-32 h-40 bg-blue-600 rounded-xl flex flex-col items-center justify-center text-white border-2 border-blue-400 transition-colors duration-[2s] shadow-[0_0_20px_rgba(59,130,246,0.4)]">
+                        <i class="fa-solid fa-snowflake text-3xl mb-2"></i>
+                        <span id="h2-t-cold" class="text-2xl font-bold">20°C</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button id="btn-h2-start" onclick="startH2()" class="bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition active:scale-95"><i class="fa-solid fa-link"></i> Buka Katup</button>
+                    <button id="btn-h2-reset" onclick="resetH2()" class="bg-slate-600 hover:bg-slate-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg hidden transition active:scale-95"><i class="fa-solid fa-rotate-left"></i> Reset Sistem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: LAB MESIN AC (HUKUM 2 LANJUTAN)     -->
+        <!-- ========================================== -->
+        <div id="tab-lab-ac" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-wind text-sky-500"></i> Lab: Mesin AC (Aplikasi H2)</h2>
+            <p class="text-slate-500 mb-6">Cara AC menekan Kalor mengalir melawan kodrat (dingin ke panas) menggunakan Kompresor.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow min-h-[400px]">
+                <div class="lab-card flex flex-col items-center justify-center bg-slate-900 border-none relative overflow-hidden p-0">
+                    <div class="w-full h-full flex flex-col lg:flex-row items-center justify-center p-8 gap-4 relative">
+                        
+                        <!-- Pipa Freon Penghubung -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;">
+                            <path d="M 30% 30% L 50% 50% L 50% 80%" fill="none" class="ac-pipe-flow pipe-cool" stroke="#60a5fa" stroke-width="6"/>
+                            <path d="M 70% 30% L 50% 50% L 50% 20%" fill="none" class="ac-pipe-flow pipe-heat" stroke="#f87171" stroke-width="6"/>
+                        </svg>
+
+                        <!-- Ruangan Dalam -->
+                        <div class="w-full lg:w-1/3 h-48 bg-blue-900 rounded-xl border-2 border-blue-700 flex flex-col items-center justify-center relative p-4 z-10 shadow-lg">
+                            <i id="ac-air-wave" class="fa-solid fa-wind text-blue-300 text-3xl absolute top-10 air-wave"></i>
+                            <span class="text-blue-200 font-bold mb-2 text-center text-xs uppercase tracking-widest mt-auto">Indoor Evaporator</span>
+                            <div class="text-3xl font-bold text-white mb-2" id="ac-t-indoor">28.0°C</div>
+                            <div class="text-[10px] text-blue-300 text-center">Menyerap Kalor (Qc)</div>
+                        </div>
+
+                        <!-- Kompresor Listrik -->
+                        <div class="w-24 h-24 lg:w-32 lg:h-32 bg-slate-800 rounded-full border-4 border-amber-500 flex flex-col items-center justify-center relative z-20 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+                            <i id="ac-fan" class="fa-solid fa-fan text-4xl text-slate-300 fan-spin"></i>
+                            <div id="ac-w-in" class="absolute -bottom-8 bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 transition-opacity">
+                                + Usaha (W)
+                            </div>
+                        </div>
+
+                        <!-- Ruangan Luar -->
+                        <div class="w-full lg:w-1/3 h-48 bg-red-900 rounded-xl border-2 border-red-700 flex flex-col items-center justify-center relative p-4 z-10 shadow-lg">
+                            <div class="absolute inset-2 border-4 border-slate-700 rounded-lg flex items-center justify-center overflow-hidden">
+                                <i id="ac-fan-out" class="fa-solid fa-fan text-6xl text-slate-800 opacity-50 fan-spin"></i>
+                            </div>
+                            <span class="text-red-200 font-bold mb-2 text-center text-xs uppercase tracking-widest mt-auto z-10 bg-red-900 px-2 rounded">Outdoor Kondensor</span>
+                            <div class="text-3xl font-bold text-white mb-2 z-10" id="ac-t-outdoor">32.0°C</div>
+                            <div class="text-[10px] text-red-300 text-center z-10 bg-red-900 px-1 rounded">Membuang Kalor (Qh)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col justify-center bg-slate-50">
+                    <h3 class="font-bold text-xl mb-2 text-slate-800">Panel Kendali AC</h3>
+                    <p class="text-slate-600 text-sm mb-6 leading-relaxed">Secara alami panas mengalir ke dalam (32°C -> 28°C). Kompresor <strong class="text-amber-600">memaksa (Memberi Usaha W)</strong> agar kalor bisa dibuang ke luar yang lebih panas.</p>
+                    
+                    <div class="bg-indigo-50 border border-indigo-200 p-5 rounded-xl mb-6 shadow-inner">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="font-bold text-sm text-indigo-800">Kalor diserap (Qc)</span>
+                            <span id="ac-qc-arrows" class="text-blue-500 opacity-30 text-lg"><i class="fa-solid fa-angles-right"></i></span>
+                        </div>
+                        <div class="flex justify-between items-center mb-3 border-t border-indigo-200 pt-3">
+                            <span class="font-bold text-sm text-indigo-800">Usaha Kompresor (W)</span>
+                            <span id="ac-w-bolt" class="text-amber-500 opacity-30 text-lg"><i class="fa-solid fa-bolt"></i></span>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-indigo-200 pt-3">
+                            <span class="font-bold text-sm text-indigo-800">Kalor dibuang (Qh) = Qc + W</span>
+                            <span id="ac-qh-arrows" class="text-red-500 opacity-30 text-lg"><i class="fa-solid fa-fire"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button id="btn-toggle-ac" onclick="toggleAC()" class="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95"><i class="fa-solid fa-power-off"></i> Nyalakan AC</button>
+                        <button id="btn-reset-ac" onclick="resetAC()" class="py-4 px-6 bg-slate-500 hover:bg-slate-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: LAB SUHU NOL MUTLAK (HUKUM 3)       -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h3" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-snowflake text-sky-500"></i> Lab: Suhu Nol Mutlak (Hukum 3)</h2>
+            <p class="text-slate-500 mb-6">Mengamati penurunan energi kinetik partikel gas ideal seiring mendekati 0 Kelvin secara dramatis.</p>
+            
+            <div class="flex flex-col lg:flex-row gap-8 flex-grow min-h-[500px] w-full">
+                <!-- Ruang Simulasi Diperlebar agar memuaskan -->
+                <div class="flex-grow lg:w-2/3 xl:w-3/4 lab-card p-0 overflow-hidden bg-slate-900 border-4 border-slate-700 relative flex items-center justify-center shadow-2xl min-h-[400px]">
+                    <!-- Background Glow untuk wadah gas -->
+                    <div id="h3-chamber" class="w-full h-full relative z-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 to-slate-900"></div>
+                    <!-- Efek Beku -->
+                    <div id="h3-freeze" class="absolute inset-0 bg-cyan-300/50 pointer-events-none opacity-0 transition-opacity duration-1000 mix-blend-overlay z-20"></div>
+                </div>
+
+                <!-- Kontrol Sempit di Kanan -->
+                <div class="w-full lg:w-1/3 xl:w-1/4 lab-card flex flex-col justify-center bg-slate-50 shrink-0">
+                    <div class="text-center mb-8">
+                        <div class="text-sm font-bold text-slate-500 uppercase tracking-widest">Suhu Chamber</div>
+                        <div class="text-6xl font-black text-sky-600 my-2 font-mono"><span id="h3-val">300</span> K</div>
+                        <div class="text-slate-400 font-medium" id="h3-val-c">26.85 °C</div>
+                    </div>
+                    
+                    <div class="mb-8 px-2">
+                        <label class="flex justify-between text-xs font-bold text-slate-600 mb-2">
+                            <span>0 K (Nol Mutlak)</span>
+                            <span>300 K (Normal)</span>
+                        </label>
+                        <input type="range" id="h3-slider" min="0" max="300" value="300" class="w-full h-3 bg-slate-300 rounded-lg cursor-pointer accent-sky-600">
+                    </div>
+
+                    <div class="bg-sky-100 p-5 rounded-xl text-sky-900 text-sm leading-relaxed border border-sky-200">
+                        <p id="h3-desc"><i class="fa-solid fa-info-circle mb-2 text-lg"></i> Pada suhu ruang (300K), molekul gas berenergi tinggi memantul dengan cepat. Geser suhu mendekati 0 K untuk melihat efek berhentinya gerakan kinetik secara total.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Main Content -->
+
+    <!-- CANVAS CORETAN OVERLAY -->
+    <canvas id="drawing-canvas"></canvas>
+
+    <div class="toolbar">
+        <div class="text-[10px] font-bold text-slate-400 uppercase mr-2 hidden md:block">Pena Layar</div>
+        
+        <button class="tb-btn active" id="mode-pointer" title="Kursor Normal (Geser Slide/Tombol)" onclick="setTool(false)">
+            <i class="fa-solid fa-arrow-pointer text-xl"></i>
+        </button>
+        <button class="tb-btn" id="mode-draw" title="Pena (Coret-coret Presentasi)" onclick="setTool(true)">
+            <i class="fa-solid fa-pen text-xl"></i>
+        </button>
+        <button class="tb-btn" title="Hapus Layar" onclick="clearCanvas()">
+            <i class="fa-solid fa-eraser text-xl text-red-400"></i>
+        </button>
+
+        <div class="color-picker" id="color-picker" style="opacity: 0.3; pointer-events: none;">
+            <div class="color-dot selected" style="background-color: #ef4444;" onclick="setColor('#ef4444', this)"></div>
+            <div class="color-dot" style="background-color: #38bdf8;" onclick="setColor('#38bdf8', this)"></div>
+            <div class="color-dot" style="background-color: #10b981;" onclick="setColor('#10b981', this)"></div>
+            <div class="color-dot" style="background-color: #f59e0b;" onclick="setColor('#f59e0b', this)"></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================
+           1. LOGIKA TAB, SLIDER MATERI & KEYBOARD NAVIGASI
+           ========================================================= */
+        let currentTab = 'tab-materi';
+        let currentSlide = 0;
+        const totalSlides = 5;
+        const slider = document.getElementById('materi-slider');
+        const arrowPrev = document.getElementById('arrow-prev');
+        const arrowNext = document.getElementById('arrow-next');
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            if(tabId === 'tab-materi') {
+                arrowPrev.style.display = 'flex'; arrowNext.style.display = 'flex';
+            } else {
+                arrowPrev.style.display = 'none'; arrowNext.style.display = 'none';
+                
+                // Redraw chart when entering Lab 1 to prevent sizing issues
+                if(tabId === 'tab-lab-h1' && window.l1Chart) {
+                    setTimeout(() => { window.l1Chart.resize(); }, 100);
+                }
+                
+                // Redraw particles heavily for Lab 3 to ensure perfect bounds
+                if(tabId === 'tab-lab-h3') {
+                    setTimeout(() => { initH3(); }, 150);
+                }
+            }
+        }
+
+        function updateSlider() { slider.style.transform = `translateX(-${currentSlide * 100}vw)`; }
+        function nextSlide() { if(currentSlide < totalSlides - 1) { currentSlide++; updateSlider(); } }
+        function prevSlide() { if(currentSlide > 0) { currentSlide--; updateSlider(); } }
+
+        window.addEventListener('keydown', (e) => {
+            if(!isDrawMode && currentTab === 'tab-materi') {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            }
+        });
+
+
+        /* =========================================================
+           2. LOGIKA MENGGAMBAR (DRAWING OVERLAY)
+           ========================================================= */
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawMode = false;
+        let isDrawing = false;
+        let lastX = 0, lastY = 0;
+        let strokeCol = '#ef4444';
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        function setTool(draw) {
+            isDrawMode = draw;
+            const cp = document.getElementById('color-picker');
+            if(draw) {
+                canvas.classList.add('active');
+                document.getElementById('mode-draw').classList.add('active');
+                document.getElementById('mode-pointer').classList.remove('active');
+                cp.style.opacity = '1'; cp.style.pointerEvents = 'auto';
+            } else {
+                canvas.classList.remove('active');
+                document.getElementById('mode-draw').classList.remove('active');
+                document.getElementById('mode-pointer').classList.add('active');
+                cp.style.opacity = '0.3'; cp.style.pointerEvents = 'none';
+            }
+        }
+
+        function setColor(c, el) {
+            strokeCol = c;
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function clearCanvas() { ctx.clearRect(0,0, canvas.width, canvas.height); }
+
+        function startDraw(e) { if(!isDrawMode) return; isDrawing = true; lastX = e.clientX || e.touches[0].clientX; lastY = e.clientY || e.touches[0].clientY; }
+        function drawLine(e) {
+            if(!isDrawing || !isDrawMode) return;
+            e.preventDefault();
+            let x = e.clientX || e.touches[0].clientX; let y = e.clientY || e.touches[0].clientY;
+            ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y);
+            ctx.strokeStyle = strokeCol; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+            lastX = x; lastY = y;
+        }
+        function endDraw() { isDrawing = false; }
+
+        canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', drawLine);
+        canvas.addEventListener('mouseup', endDraw); canvas.addEventListener('mouseout', endDraw);
+        canvas.addEventListener('touchstart', startDraw, {passive: false}); canvas.addEventListener('touchmove', drawLine, {passive: false}); canvas.addEventListener('touchend', endDraw);
+
+
+        /* =========================================================
+           3. LAB: SISTEM & LINGKUNGAN (+Q, -Q, +W, -W)
+           ========================================================= */
+        let sysQ = 0; let sysW = 0;
+        
+        function updateSysUI() {
+            let u = sysQ - sysW;
+            document.getElementById('math-q').innerText = sysQ;
+            document.getElementById('math-w').innerText = sysW;
+            document.getElementById('math-u').innerText = u + ' J';
+            document.getElementById('sys-u-val').innerText = 'U = ' + u + ' J';
+
+            const core = document.getElementById('sys-core');
+            let size = 150 + (sysW * 0.2); 
+            size = Math.max(100, Math.min(220, size));
+            
+            let r = 226, g = 232, b = 240;
+            if (sysQ > 0) { r = Math.min(255, 226 + sysQ); g = 232 - sysQ*0.5; b = 240 - sysQ*0.5; }
+            if (sysQ < 0) { b = Math.min(255, 240 - sysQ); r = 226 + sysQ*0.5; g = 232 + sysQ*0.5; }
+
+            core.style.width = size + 'px';
+            core.style.height = size + 'px';
+            core.style.backgroundColor = `rgb(${r},${g},${b})`;
+        }
+
+        function interactSys(type, val) {
+            let arrId = '';
+            if(type === 'q') { sysQ += val; arrId = val > 0 ? 'arr-q-in' : 'arr-q-out'; } 
+            else if (type === 'w') { sysW += val; arrId = val > 0 ? 'arr-w-out' : 'arr-w-in'; }
+            
+            const arr = document.getElementById(arrId);
+            arr.style.opacity = '1';
+            arr.style.transform = arr.style.transform.replace(/translate[XY]\([-0-9]+px\)/g, 'translateY(0) translateX(0)');
+            
+            setTimeout(() => {
+                arr.style.opacity = '0';
+                if(arr.classList.contains('in-q')) arr.style.transform = 'translateX(-50%) translateY(-20px)';
+                if(arr.classList.contains('out-q')) arr.style.transform = 'translateX(-50%) translateY(20px)';
+                if(arr.classList.contains('in-w')) arr.style.transform = 'translateY(-50%) translateX(-20px)';
+                if(arr.classList.contains('out-w')) arr.style.transform = 'translateY(-50%) translateX(20px)';
+            }, 600);
+            updateSysUI();
+        }
+
+        function resetSys() { sysQ = 0; sysW = 0; updateSysUI(); }
+
+
+        /* =========================================================
+           4. LAB: HUKUM 1 (PISTON GAS IDEAL)
+           ========================================================= */
+        const nR = 0.1666; 
+        let l1Data = { vol: 50, temp: 300, pres: 1.0 };
+        let l1History = [];
+        
+        function initChartL1() {
+            if(typeof Chart !== 'undefined' && !window.l1Chart) {
+                const ctxL1 = document.getElementById('pvChart').getContext('2d');
+                window.l1Chart = new Chart(ctxL1, {
+                    type: 'scatter',
+                    data: { datasets: [{ data: [{x:50, y:1}], borderColor: '#4f46e5', backgroundColor: '#4f46e5', showLine: true, pointRadius: 4, borderWidth: 2 }] },
+                    options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { min: 10, max: 110, title: {display:true, text:'Volume (L)'} }, y: { min: 0, max: 4, title: {display:true, text:'Tekanan (atm)'} } }, plugins:{legend:{display:false}} }
+                });
+            }
+        }
+
+        function updateL1() {
+            l1Data.pres = (nR * l1Data.temp) / l1Data.vol;
+            document.getElementById('l1-v-disp').innerText = l1Data.vol.toFixed(1) + ' L';
+            document.getElementById('l1-val-v').innerText = l1Data.vol.toFixed(1);
+            document.getElementById('l1-val-p').innerText = l1Data.pres.toFixed(2);
+            document.getElementById('l1-val-t').innerText = Math.round(l1Data.temp);
+
+            const pHead = document.getElementById('l1-piston'); const pGas = document.getElementById('l1-gas');
+            let perc = (l1Data.vol - 20) / 80;
+            let topPx = 50 + (1 - perc) * 130; 
+            if(pHead) pHead.style.top = topPx + 'px';
+            if(pGas) pGas.style.height = `calc(100% - ${topPx+20}px)`;
+
+            let tc = Math.max(0, Math.min(1, (l1Data.temp - 100)/700));
+            if(pGas) pGas.style.backgroundColor = `rgba(${Math.floor(tc*255)}, 0, ${Math.floor((1-tc)*255)}, 0.2)`;
+
+            l1History.push({x: l1Data.vol, y: l1Data.pres});
+            if(l1History.length > 40) l1History.shift();
+            if(window.l1Chart) { window.l1Chart.data.datasets[0].data = l1History; window.l1Chart.update(); }
+        }
+
+        const sliderL1 = document.getElementById('l1-slider');
+        if(sliderL1) sliderL1.addEventListener('input', (e) => { l1Data.vol = parseFloat(e.target.value); updateL1(); });
+        
+        let heatInt;
+        const btnHeat = document.getElementById('l1-btn-heat');
+        if(btnHeat) {
+            btnHeat.addEventListener('mousedown', () => { heatInt = setInterval(()=>{ if(l1Data.temp<800){ l1Data.temp+=4; updateL1();} }, 40); });
+            btnHeat.addEventListener('mouseup', () => { clearInterval(heatInt); }); 
+            btnHeat.addEventListener('mouseleave', () => { clearInterval(heatInt); });
+        }
+        const btnCool = document.getElementById('l1-btn-cool');
+        if(btnCool) {
+            btnCool.addEventListener('mousedown', () => { heatInt = setInterval(()=>{ if(l1Data.temp>100){ l1Data.temp-=4; updateL1();} }, 40); });
+            btnCool.addEventListener('mouseup', () => clearInterval(heatInt)); 
+            btnCool.addEventListener('mouseleave', () => clearInterval(heatInt));
+        }
+
+        /* =========================================================
+           5. LAB: HUKUM 2 (ALIRAN KALOR DASAR)
+           ========================================================= */
+        let h2Anim;
+        function startH2() {
+            document.getElementById('btn-h2-start').style.display = 'none';
+            document.getElementById('h2-flow').style.opacity = '1';
+            const th = document.getElementById('h2-t-hot'); const tc = document.getElementById('h2-t-cold');
+            const bh = document.getElementById('h2-hot'); const bc = document.getElementById('h2-cold');
+            let h = 80, c = 20;
+
+            h2Anim = setInterval(() => {
+                if(h > 50 && c < 50) {
+                    h -= 0.5; c += 0.5;
+                    th.innerText = Math.round(h) + '°C'; tc.innerText = Math.round(c) + '°C';
+                    bh.style.backgroundColor = `rgb(239, ${68 + (80-h)*3}, 68)`; bc.style.backgroundColor = `rgb(${59 + (c-20)*5}, 130, 246)`;
+                } else {
+                    clearInterval(h2Anim);
+                    document.getElementById('h2-flow').style.opacity = '0';
+                    document.getElementById('btn-h2-reset').style.display = 'block';
+                    document.getElementById('h2-desc').innerHTML = '<strong>Kesetimbangan Termal (50°C) Tercapai.</strong> Kalor berhenti mengalir.';
+                }
+            }, 60);
+        }
+        function resetH2() {
+            document.getElementById('btn-h2-start').style.display = 'block'; document.getElementById('btn-h2-reset').style.display = 'none';
+            document.getElementById('h2-t-hot').innerText = '80°C'; document.getElementById('h2-t-cold').innerText = '20°C';
+            document.getElementById('h2-hot').style.backgroundColor = 'rgb(220, 38, 38)'; document.getElementById('h2-cold').style.backgroundColor = 'rgb(37, 99, 235)';
+            document.getElementById('h2-desc').innerText = 'Sistem Terisolasi. Kalor akan mengalir secara alami dari benda bersuhu tinggi ke benda bersuhu rendah.';
+        }
+
+        /* =========================================================
+           6. LAB: MESIN PENDINGIN (AC) - HUKUM 2 LANJUTAN
+           ========================================================= */
+        let acIsOn = false; let acAnimInt;
+        let tIn = 28.0; let tOut = 32.0;
+
+        function toggleAC() {
+            acIsOn = !acIsOn;
+            const btn = document.getElementById('btn-toggle-ac');
+            const pipeFlows = document.querySelectorAll('.ac-pipe-flow');
+            const fans = document.querySelectorAll('.fan-spin');
+            const airWave = document.getElementById('ac-air-wave');
+            const win = document.getElementById('ac-w-in');
+            const qc = document.getElementById('ac-qc-arrows'); 
+            const qh = document.getElementById('ac-qh-arrows');
+
+            if(acIsOn) {
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i> Matikan AC';
+                btn.className = 'flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95';
+                
+                pipeFlows.forEach(el => el.classList.add('running'));
+                fans.forEach(el => el.classList.add('running'));
+                if(airWave) airWave.classList.add('active');
+                win.style.opacity = '1'; qc.style.opacity = '1'; qh.style.opacity = '1';
+
+                acAnimInt = setInterval(() => {
+                    if(tIn > 16) tIn -= 0.05; if(tOut < 38) tOut += 0.02; 
+                    document.getElementById('ac-t-indoor').innerText = tIn.toFixed(1) + '°C'; 
+                    document.getElementById('ac-t-outdoor').innerText = tOut.toFixed(1) + '°C';
+                }, 50);
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i> Nyalakan AC';
+                btn.className = 'flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95';
+                
+                pipeFlows.forEach(el => el.classList.remove('running'));
+                fans.forEach(el => el.classList.remove('running'));
+                if(airWave) airWave.classList.remove('active');
+                win.style.opacity = '0'; qc.style.opacity = '0.3'; qh.style.opacity = '0.3';
+                clearInterval(acAnimInt);
+            }
+        }
+
+        function resetAC() {
+            if(acIsOn) toggleAC(); 
+            tIn = 28.0; 
+            tOut = 32.0;
+            document.getElementById('ac-t-indoor').innerText = tIn.toFixed(1) + '°C'; 
+            document.getElementById('ac-t-outdoor').innerText = tOut.toFixed(1) + '°C';
+        }
+
+        /* =========================================================
+           7. LAB: HUKUM 3 (0 MUTLAK PARTIKEL)
+           ========================================================= */
+        let h3Particles = []; let h3Temp = 300; let h3AnimReq;
+        const h3Chamb = document.getElementById('h3-chamber');
+        let h3LoopRunning = false; // Pelindung agar loop animasi tidak bertumpuk
+
+        function initH3() {
+            if(!h3Chamb) return;
+            
+            // Gunakan fallback dimensi layar jika tab belum dirender sepenuhnya (mencegah blank)
+            let w = h3Chamb.clientWidth || (window.innerWidth * 0.7); 
+            let h = h3Chamb.clientHeight || 400;
+            
+            h3Chamb.innerHTML = ''; 
+            h3Particles = [];
+
+            // Titik tengah untuk efek "Menyebar" (Meledak dari tengah)
+            let startX = w / 2;
+            let startY = h / 2;
+
+            for(let i=0; i<150; i++){
+                let p = document.createElement('div'); 
+                p.className = 'particle'; 
+                h3Chamb.appendChild(p);
+                
+                // Kalkulasi arah menyebar acak 360 derajat
+                let angle = Math.random() * Math.PI * 2;
+                let speed = 12 + Math.random() * 18; // Kecepatan ledakan awal
+
+                h3Particles.push({ 
+                    el: p, 
+                    x: startX, 
+                    y: startY, 
+                    vx: Math.cos(angle) * speed, 
+                    vy: Math.sin(angle) * speed 
+                });
+            }
+            
+            // Mulai loop animasi permanen jika belum berjalan
+            if (!h3LoopRunning) {
+                h3LoopRunning = true;
+                animateH3();
+            }
+        }
+
+        function animateH3() {
+            // Selalu request frame berikutnya agar loop tidak pernah mati
+            h3AnimReq = requestAnimationFrame(animateH3);
+
+            // Hemat CPU: jangan update posisi jika tab 0 mutlak tidak sedang dibuka
+            if (currentTab !== 'tab-lab-h3') return;
+
+            let speedMult = h3Temp / 300; 
+            // Fallback memastikan dimensi selalu valid
+            let w = h3Chamb.clientWidth || (window.innerWidth * 0.7); 
+            let h = h3Chamb.clientHeight || 400;
+
+            h3Particles.forEach(p => {
+                p.x += p.vx * speedMult; 
+                p.y += p.vy * speedMult;
+                
+                // Pantulan dinding Chamber disesuaikan dimensi aktual
+                if(p.x <= 0) { p.x = 0; p.vx *= -1; }
+                else if(p.x >= w-12) { p.x = w-12; p.vx *= -1; }
+                
+                if(p.y <= 0) { p.y = 0; p.vy *= -1; }
+                else if(p.y >= h-12) { p.y = h-12; p.vy *= -1; }
+                
+                p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+
+                // Ubah glow saat mendingin menjadi kristal beku
+                if(h3Temp < 100) { 
+                    p.el.style.backgroundColor = '#bae6fd'; 
+                    p.el.style.boxShadow = '0 0 5px #7dd3fc'; 
+                } else { 
+                    p.el.style.backgroundColor = '#e0f2fe'; 
+                    p.el.style.boxShadow = '0 0 10px #38bdf8, 0 0 20px #0ea5e9'; 
+                }
+            });
+        }
+
+        const h3Slider = document.getElementById('h3-slider');
+        if(h3Slider) {
+            h3Slider.addEventListener('input', (e) => {
+                h3Temp = parseFloat(e.target.value);
+                document.getElementById('h3-val').innerText = h3Temp;
+                document.getElementById('h3-val-c').innerText = (h3Temp - 273.15).toFixed(2) + ' °C';
+                
+                if(h3Temp === 0) {
+                    document.getElementById('h3-desc').innerHTML = '<i class="fa-solid fa-info-circle mb-2 text-lg text-indigo-500"></i> <strong class="text-indigo-600">NOL MUTLAK TERCAPAI.</strong> Partikel gas membeku sempurna dan energi kinetik termal habis secara total.';
+                    document.getElementById('h3-freeze').style.opacity = '1';
+                } else {
+                    document.getElementById('h3-desc').innerHTML = '<i class="fa-solid fa-info-circle mb-2 text-lg"></i> Pada suhu ruang (300K), entropi tinggi, molekul gas berenergi tinggi memantul sangat cepat. Geser suhu mendekati 0 K untuk melihat efek berhentinya gerakan kinetik.';
+                    document.getElementById('h3-freeze').style.opacity = '0';
+                }
+            });
+        }
+
+        /* ==================== INIT SEMUA ==================== */
+        window.onload = () => {
+            setTimeout(() => { initChartL1(); updateL1(); }, 500); 
+            switchTab('tab-materi'); 
+            updateSysUI(); 
+            // Inisialisasi secara paksa di background agar siap dipakai
+            initH3();
+        };
+
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termodinamika - PPT & Virtual Lab</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        
+        .top-nav { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); color: white; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 500; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .nav-btn { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;}
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-btn.active { background: #38bdf8; border-color: #38bdf8; color: #0f172a; }
+        .nav-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .nav-container::-webkit-scrollbar { display: none; }
+
+        #main-content { position: relative; width: 100vw; height: 100vh; padding-top: 70px; }
+        .tab-section { display: none; width: 100%; height: 100%; overflow: hidden; }
+        .tab-section.active { display: block; }
+
+        #materi-slider { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .slide { flex: 0 0 100vw; height: 100%; padding: 40px 6vw; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; background-color: #ffffff; }
+        .slide-dark { background-color: #0f172a; color: white; }
+        .slide-title { font-family: 'Merriweather', serif; font-size: 42px; font-weight: 700; margin-bottom: 10px; color: #0f172a; line-height: 1.2; }
+        .slide-dark .slide-title { color: #f8fafc; }
+        .slide-subtitle { font-size: 20px; color: #64748b; border-bottom: 3px solid #38bdf8; padding-bottom: 15px; margin-bottom: 20px; display: inline-block; }
+        .slide-dark .slide-subtitle { color: #94a3b8; }
+        
+        .arrow-btn { position: fixed; top: 50%; transform: translateY(-50%); background: white; border: 1px solid #e2e8f0; width: 50px; height: 50px; border-radius: 25px; cursor: pointer; z-index: 100; font-size: 20px; color: #0f172a; box-shadow: 0 10px 25px rgba(0,0,0,0.1); transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .arrow-btn:hover { background: #38bdf8; color: white; border-color: #38bdf8; transform: translateY(-50%) scale(1.1); }
+        .arrow-left { left: 20px; } .arrow-right { right: 20px; }
+
+        #drawing-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9998; background: transparent; }
+        #drawing-canvas.active { pointer-events: auto; cursor: crosshair; }
+        .toolbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; padding: 10px 20px; border-radius: 9999px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid #334155; display: flex; gap: 15px; z-index: 9999; align-items: center; }
+        .tb-btn { background: none; border: none; cursor: pointer; padding: 10px; border-radius: 50%; transition: all 0.2s; color: #cbd5e1; }
+        .tb-btn:hover { background: #334155; color: #38bdf8; }
+        .tb-btn.active { background: #38bdf8; color: #0f172a; }
+        .color-picker { display: flex; gap: 8px; border-left: 1px solid #475569; padding-left: 15px; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.selected { border-color: white; transform: scale(1.2); box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        .lab-container { width: 100%; height: 100%; padding: 30px 6vw; overflow-y: auto; background-color: #f1f5f9; }
+        .lab-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 24px; }
+        .css-graphic-box { width: 100%; height: 100%; min-height: 350px; background: #f8fafc; border-radius: 16px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        
+        .sys-env-box { position: relative; width: 300px; height: 300px; border: 4px dashed #94a3b8; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; transition: all 0.3s; margin: 0 auto;}
+        .sys-core { width: 150px; height: 150px; background: #e2e8f0; border-radius: 50%; border: 4px solid #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; transition: all 0.5s; position: relative; z-index: 10; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .sys-arrow { position: absolute; font-size: 30px; font-weight: bold; opacity: 0; transition: all 0.5s; z-index: 20; display: flex; align-items: center; gap: 5px; }
+        .sys-arrow.in-q { top: -40px; left: 50%; transform: translateX(-50%) translateY(-20px); color: #ef4444; }
+        .sys-arrow.out-q { bottom: -40px; left: 50%; transform: translateX(-50%) translateY(20px); color: #3b82f6; }
+        .sys-arrow.in-w { left: -60px; top: 50%; transform: translateY(-50%) translateX(-20px); color: #8b5cf6; }
+        .sys-arrow.out-w { right: -60px; top: 50%; transform: translateY(-50%) translateX(20px); color: #10b981; }
+
+        .piston-wrapper { position: relative; width: 150px; height: 250px; border: 4px solid #475569; border-top: none; border-radius: 0 0 12px 12px; background: #f8fafc; margin: 0 auto; overflow: hidden; }
+        .piston-head { position: absolute; top: 50px; left: 0; width: 100%; height: 20px; background: #94a3b8; border: 2px solid #475569; z-index: 10; transition: top 0.1s; }
+        .piston-rod { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); width: 8px; height: 100px; background: #475569; }
+        .gas-volume { position: absolute; bottom: 0; left: 0; width: 100%; height: calc(100% - 70px); background: rgba(56, 189, 248, 0.2); transition: background-color 0.3s; }
+
+        .ac-pipe-flow { stroke-dasharray: 10 10; animation: flowPipe 0.5s linear infinite; animation-play-state: paused; }
+        .ac-pipe-flow.running { animation-play-state: running; }
+        @keyframes flowPipe { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+        .fan-spin { animation: spin 1s linear infinite; animation-play-state: paused; }
+        .fan-spin.running { animation-play-state: running; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .air-wave { opacity: 0; transform: translateY(-10px); transition: all 0.5s; }
+        .air-wave.active { opacity: 1; transform: translateY(10px); animation: waveBlow 1.5s infinite; }
+        @keyframes waveBlow { 0% { opacity: 0; transform: translateY(-10px); } 50% { opacity: 1; transform: translateY(15px); } 100% { opacity: 0; transform: translateY(30px); } }
+
+        /* Partikel Gas 0 Mutlak diperbesar dan di-glow */
+        .particle { position: absolute; width: 12px; height: 12px; background-color: #e0f2fe; border-radius: 50%; box-shadow: 0 0 12px #38bdf8, 0 0 20px #0ea5e9; transition: box-shadow 0.5s, background-color 0.5s; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="text-xl md:text-2xl font-bold flex items-center gap-3">
+            <i class="ph-fill ph-atom text-sky-400 text-3xl"></i> TermoLab
+        </div>
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="switchTab('tab-materi')" id="btn-tab-materi">
+                <i class="ph ph-presentation-chart"></i> Materi Slide
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-sys')" id="btn-tab-lab-sys">
+                <i class="ph ph-arrows-in-line-vertical"></i> Kalor & Sistem
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h1')" id="btn-tab-lab-h1">
+                <i class="ph ph-cylinder"></i> Gas Piston
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h2')" id="btn-tab-lab-h2">
+                <i class="ph ph-thermometer-hot"></i> Aliran Kalor
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-ac')" id="btn-tab-lab-ac">
+                <i class="ph ph-wind"></i> AC (Pendingin)
+            </button>
+            <button class="nav-btn" onclick="switchTab('tab-lab-h3')" id="btn-tab-lab-h3">
+                <i class="ph ph-snowflake"></i> 0 Mutlak
+            </button>
+        </div>
+    </nav>
+
+    <!-- Tombol Slide Kiri/Kanan -->
+    <button id="arrow-prev" class="arrow-btn arrow-left" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+    <button id="arrow-next" class="arrow-btn arrow-right" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <div id="main-content">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: MATERI (Slider Presentasi)          -->
+        <!-- ========================================== -->
+        <div id="tab-materi" class="tab-section active">
+            <div id="materi-slider">
+
+                <!-- Slide 1: Cover -->
+                <div class="slide slide-dark justify-center items-center text-center">
+                    <i class="ph-fill ph-fire text-sky-400 mb-6" style="font-size: 140px;"></i>
+                    <h1 class="font-['Merriweather'] text-5xl md:text-7xl font-bold mb-6">Termodinamika</h1>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl leading-relaxed">Ilmu yang mempelajari perpindahan energi dalam bentuk kalor dan usaha.</p>
+                    <div class="mt-12 text-slate-400 flex items-center gap-3 bg-slate-800 px-6 py-3 rounded-full">
+                        <i class="fa-solid fa-arrow-left-long"></i> Geser untuk memulai materi <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+                <!-- Slide 2: Sistem & Lingkungan -->
+                <div class="slide">
+                    <h2 class="slide-title">Sistem & Lingkungan</h2>
+                    <p class="slide-subtitle">Klasifikasi batas pengamatan termodinamika</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="text-lg text-slate-700 space-y-4">
+                            <p><strong>Sistem</strong> adalah objek yang diamati. <strong>Lingkungan</strong> adalah segala sesuatu di luar sistem.</p>
+                            <ul class="list-disc pl-6 space-y-3">
+                                <li><strong>Sistem Terbuka:</strong> Pertukaran MASSA dan ENERGI terjadi.</li>
+                                <li><strong>Sistem Tertutup:</strong> Hanya pertukaran ENERGI. Massa tetap.</li>
+                                <li><strong>Sistem Terisolasi:</strong> TIDAK ADA pertukaran massa maupun energi.</li>
+                            </ul>
+                            <div class="mt-6 bg-blue-50 p-4 rounded-xl border border-blue-200">
+                                <h4 class="font-bold text-blue-700 mb-2"><i class="fa-solid fa-lightbulb text-yellow-500"></i> Contoh Sehari-hari:</h4>
+                                <ul class="text-sm space-y-1 text-blue-900">
+                                    <li><strong>Terbuka:</strong> Secangkir kopi panas tanpa tutup (uap air dan panas keluar).</li>
+                                    <li><strong>Tertutup:</strong> Panci presto tertutup rapat (hanya panas yang keluar, massa air tetap).</li>
+                                    <li><strong>Terisolasi:</strong> Termos air panas yang ideal (panas dan air tertahan di dalam).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="css-graphic-box bg-slate-50 border-none shadow-inner">
+                            <div class="flex flex-row gap-6 items-center justify-center w-full h-full">
+                                <!-- Animasi CSS Sistem Terbuka -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-20 h-24 border-4 border-t-0 border-sky-600 rounded-b-xl relative bg-sky-100 flex items-end justify-center">
+                                        <div class="w-full h-1/2 bg-sky-400 opacity-50 rounded-b-lg animate-pulse"></div>
+                                        <div class="absolute -top-6 text-sky-500 flex gap-2">
+                                            <i class="fa-solid fa-arrow-up" title="Massa Keluar"></i>
+                                            <i class="fa-solid fa-fire" title="Energi Keluar"></i>
+                                        </div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Terbuka</span>
+                                </div>
+                                <!-- Animasi CSS Sistem Tertutup -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-20 h-24 border-4 border-emerald-600 rounded-xl relative bg-emerald-100 flex items-end overflow-hidden justify-center">
+                                        <div class="w-full h-1/2 bg-emerald-400 opacity-50"></div>
+                                        <div class="absolute -top-1 w-24 h-2 border-t-4 border-emerald-600"></div>
+                                        <div class="absolute top-2 text-emerald-600">
+                                            <i class="fa-solid fa-fire" title="Energi Keluar"></i>
+                                        </div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Tertutup</span>
+                                </div>
+                                <!-- Animasi CSS Sistem Terisolasi -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-24 h-28 border-8 border-slate-700 rounded-xl relative bg-slate-100 flex items-end overflow-hidden">
+                                        <div class="w-full h-1/2 bg-slate-400 opacity-50"></div>
+                                    </div>
+                                    <span class="mt-4 font-bold text-slate-700">Terisolasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Proses Termodinamika -->
+                <div class="slide">
+                    <h2 class="slide-title">Proses Gas Ideal</h2>
+                    <p class="slide-subtitle">Tabel Perubahan Keadaan Gas & Grafik P-V</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow items-center">
+                        <div class="flex flex-col justify-center space-y-4">
+                            <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                                <table class="w-full text-left text-sm md:text-base">
+                                    <thead class="bg-slate-100 border-b">
+                                        <tr><th class="p-3">Proses</th><th class="p-3">Kondisi Tetap</th><th class="p-3">Karakteristik</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y">
+                                        <tr><td class="p-3 font-bold text-sky-500">Isotermal</td><td class="p-3">Suhu (T)</td><td class="p-3">ΔU = 0, Q = W</td></tr>
+                                        <tr><td class="p-3 font-bold text-emerald-500">Isobarik</td><td class="p-3">Tekanan (P)</td><td class="p-3">W = P × ΔV</td></tr>
+                                        <tr><td class="p-3 font-bold text-amber-500">Isokhorik</td><td class="p-3">Volume (V)</td><td class="p-3">W = 0, Q = ΔU</td></tr>
+                                        <tr><td class="p-3 font-bold text-purple-500">Adiabatik</td><td class="p-3">Kalor (Q=0)</td><td class="p-3">ΔU = -W</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 text-sm text-indigo-900">
+                                <h4 class="font-bold mb-1"><i class="fa-solid fa-globe"></i> Contoh Sehari-hari:</h4>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Isotermal:</strong> Perubahan wujud es menjadi air (suhu tetap 0°C).</li>
+                                    <li><strong>Isobarik:</strong> Memanaskan air dalam panci terbuka (tekanan udara tetap 1 atm).</li>
+                                    <li><strong>Isokhorik:</strong> Memanaskan ban mobil tertutup rapat (vol tetap, tekanan naik).</li>
+                                    <li><strong>Adiabatik:</strong> Pompa sepeda yang ditekan sangat cepat (memanas tanpa melepas kalor).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="css-graphic-box p-6 bg-slate-800 border-slate-700 shadow-xl">
+                             <!-- Grafik PV Menggunakan SVG Langsung -->
+                             <svg viewBox="0 0 100 100" class="w-full h-full text-white">
+                                 <line x1="10" y1="90" x2="90" y2="90" stroke="white" stroke-width="2"/>
+                                 <line x1="10" y1="90" x2="10" y2="10" stroke="white" stroke-width="2"/>
+                                 <text x="5" y="15" fill="white" font-size="6" font-weight="bold">P</text>
+                                 <text x="90" y="98" fill="white" font-size="6" font-weight="bold">V</text>
+                                 
+                                 <line x1="10" y1="30" x2="80" y2="30" stroke="#10b981" stroke-width="2"/>
+                                 <text x="82" y="32" fill="#10b981" font-size="4" font-weight="bold">Isobarik</text>
+                                 
+                                 <line x1="50" y1="90" x2="50" y2="20" stroke="#f59e0b" stroke-width="2"/>
+                                 <text x="52" y="22" fill="#f59e0b" font-size="4" font-weight="bold">Isokhorik</text>
+
+                                 <path d="M 15 20 Q 30 60 80 75" fill="transparent" stroke="#0ea5e9" stroke-width="2"/>
+                                 <text x="82" y="75" fill="#0ea5e9" font-size="4" font-weight="bold">Isotermal</text>
+                                 
+                                 <path d="M 15 35 Q 25 70 50 85" fill="transparent" stroke="#a855f7" stroke-width="2" stroke-dasharray="2,2"/>
+                                 <text x="52" y="87" fill="#a855f7" font-size="4" font-weight="bold">Adiabatik</text>
+                             </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4: Hukum 0 -->
+                <div class="slide slide-dark">
+                    <h2 class="slide-title">Hukum Ke-0 Termodinamika</h2>
+                    <p class="slide-subtitle border-sky-400">Dasar Kesetimbangan Termal</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="text-lg space-y-6 flex flex-col justify-center">
+                            <blockquote class="text-2xl font-['Merriweather'] border-l-4 border-sky-400 pl-6 italic text-sky-200">
+                                "Jika dua sistem berada dalam kesetimbangan termal dengan sistem ketiga, maka ketiganya berada dalam kesetimbangan termal satu sama lain."
+                            </blockquote>
+                            <p class="text-slate-300">Konsep ini memvalidasi penggunaan alat pengukur suhu (Termometer).</p>
+                            <div class="bg-slate-800 p-4 rounded-xl border border-slate-600 mt-4">
+                                <h4 class="font-bold text-sky-400 mb-1"><i class="fa-solid fa-stethoscope"></i> Contoh Sehari-hari:</h4>
+                                <p class="text-sm text-slate-300">Cara kerja Termometer medis. Saat termometer ditempelkan ke tubuh, tubuh berbagi panas hingga suhunya sama. Angka di termometer menunjukkan suhu tubuh sebenarnya.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center gap-4">
+                             <!-- Termometer CSS SVG Visual -->
+                             <div class="flex flex-col items-center gap-2">
+                                 <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                     <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                 </div>
+                                 <span class="font-bold text-rose-400">Objek A (30°C)</span>
+                             </div>
+                             <i class="fa-solid fa-equals text-2xl text-slate-500"></i>
+                             <div class="flex flex-col items-center gap-2">
+                                <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                    <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                </div>
+                                <span class="font-bold text-rose-400">Termometer (30°C)</span>
+                            </div>
+                            <i class="fa-solid fa-equals text-2xl text-slate-500"></i>
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="w-12 h-32 border-2 border-slate-400 rounded-t-full rounded-b-full bg-slate-800 relative flex justify-center items-end p-1 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                                    <div class="w-4 h-16 bg-rose-500 rounded-full"></div>
+                                </div>
+                                <span class="font-bold text-rose-400">Objek B (30°C)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5: Hukum 1 -->
+                <div class="slide">
+                    <h2 class="slide-title">Hukum Ke-1 Termodinamika</h2>
+                    <p class="slide-subtitle">Kekekalan Energi</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 flex-grow items-center">
+                        <div class="flex flex-col justify-center space-y-4">
+                            <p class="text-lg text-slate-700">Energi tidak diciptakan atau dimusnahkan. Kalor (Q) yang ditambahkan ke sistem diubah menjadi Perubahan Energi Dalam (ΔU) dan Usaha (W).</p>
+                            
+                            <div class="bg-indigo-50 border-l-8 border-indigo-500 p-6 rounded-r-xl my-2 text-center">
+                                <div style="display: math; font-family: 'Merriweather', serif; font-size: 40px; color: #312e81; font-weight: bold;">
+                                    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>&#916;U</mi><mo>=</mo><mi>Q</mi><mo>-</mo><mi>W</mi></math>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 text-sm text-slate-700">
+                                <div><span class="inline-block w-8 font-bold text-red-500">+Q</span> Sistem terima kalor</div>
+                                <div><span class="inline-block w-8 font-bold text-blue-500">-Q</span> Sistem lepas kalor</div>
+                                <div><span class="inline-block w-8 font-bold text-emerald-500">+W</span> Sistem berekspansi</div>
+                                <div><span class="inline-block w-8 font-bold text-amber-500">-W</span> Sistem dikompresi</div>
+                            </div>
+
+                            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 mt-4">
+                                <h4 class="font-bold text-emerald-700 mb-1"><i class="fa-solid fa-utensils"></i> Contoh Sehari-hari:</h4>
+                                <p class="text-sm text-emerald-900"><strong>Manusia Makan:</strong> Makanan adalah energi masuk (+Q). Sebagian energi dipakai bergerak (+W), sisanya disimpan sebagai lemak/otot (ΔU).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <!-- Visual Engine Piston Inline -->
+                            <div class="w-48 h-64 border-8 border-slate-700 rounded-b-2xl border-t-0 relative bg-slate-100 flex flex-col justify-end shadow-xl">
+                                <div class="w-full h-1/2 bg-red-200 border-t-8 border-slate-600 relative">
+                                    <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-4 h-16 bg-slate-600"></div>
+                                    <div class="absolute inset-0 flex items-center justify-center opacity-50">
+                                        <i class="fa-solid fa-fire text-4xl text-red-500 animate-pulse"></i>
+                                    </div>
+                                </div>
+                                <div class="absolute -left-16 bottom-10 text-red-600 font-bold"><i class="fa-solid fa-arrow-right"></i> +Q</div>
+                                <div class="absolute -top-24 left-1/2 -translate-x-1/2 text-emerald-600 font-bold"><i class="fa-solid fa-arrow-up"></i> +W</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: LAB SISTEM & KALOR                  -->
+        <!-- ========================================== -->
+        <div id="tab-lab-sys" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-arrows-in-line-vertical text-sky-500"></i> Lab: Sistem & Kalor</h2>
+            <p class="text-slate-500 mb-6">Visualisasi interaktif penerapan persamaan Hukum Ke-1 (ΔU = Q - W).</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
+                <div class="lab-card flex flex-col items-center justify-center relative overflow-hidden bg-slate-50 border-dashed border-4 border-slate-300 min-h-[400px]">
+                    <div class="absolute top-4 left-4 text-slate-400 font-bold uppercase tracking-widest">Lingkungan</div>
+                    
+                    <div class="sys-env-box" id="env-box">
+                        <div class="sys-core" id="sys-core">
+                            <span class="text-xs uppercase text-slate-500">Sistem Gas</span>
+                            <span id="sys-u-val" class="text-2xl font-black text-slate-800 mt-1">U = 0 J</span>
+                        </div>
+                        
+                        <!-- Panah Animasi Masuk/Keluar -->
+                        <div id="arr-q-in" class="sys-arrow in-q"><i class="fa-solid fa-arrow-down"></i> +Q</div>
+                        <div id="arr-q-out" class="sys-arrow out-q"><i class="fa-solid fa-arrow-down"></i> -Q</div>
+                        <div id="arr-w-in" class="sys-arrow in-w"><i class="fa-solid fa-arrow-right"></i> -W</div>
+                        <div id="arr-w-out" class="sys-arrow out-w"><i class="fa-solid fa-arrow-right"></i> +W</div>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col">
+                    <h3 class="font-bold text-lg border-b pb-2 mb-4">Panel Kontrol Interaksi</h3>
+                    <p class="text-sm text-slate-600 mb-6">Klik tombol untuk mensimulasikan transfer energi sebesar 50 Joule.</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <button onclick="interactSys('q', 50)" class="bg-red-100 hover:bg-red-200 text-red-700 py-3 rounded-lg font-bold border border-red-300 transition active:scale-95"><i class="fa-solid fa-fire"></i> Beri Kalor (+Q)</button>
+                        <button onclick="interactSys('q', -50)" class="bg-blue-100 hover:bg-blue-200 text-blue-700 py-3 rounded-lg font-bold border border-blue-300 transition active:scale-95"><i class="fa-solid fa-snowflake"></i> Lepas Kalor (-Q)</button>
+                        
+                        <button onclick="interactSys('w', 50)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 py-3 rounded-lg font-bold border border-emerald-300 transition active:scale-95"><i class="fa-solid fa-expand"></i> Sistem Ekspansi (+W)</button>
+                        <button onclick="interactSys('w', -50)" class="bg-amber-100 hover:bg-amber-200 text-amber-700 py-3 rounded-lg font-bold border border-amber-300 transition active:scale-95"><i class="fa-solid fa-compress"></i> Sistem Dikompresi (-W)</button>
+                    </div>
+
+                    <div class="bg-slate-800 text-white p-6 rounded-xl text-center flex-grow flex flex-col justify-center">
+                        <div class="text-sm text-slate-400 mb-2">Persamaan Hukum Ke-1</div>
+                        <div class="text-3xl font-mono tracking-widest font-bold">
+                            ΔU = <span id="math-q" class="text-red-400">0</span> - <span id="math-w" class="text-emerald-400">0</span>
+                        </div>
+                        <div class="text-2xl mt-4 border-t border-slate-600 pt-4">
+                            ΔU = <strong id="math-u" class="text-sky-400">0 J</strong>
+                        </div>
+                    </div>
+                    <button onclick="resetSys()" class="mt-4 w-full bg-slate-200 text-slate-700 py-2 rounded-lg font-bold hover:bg-slate-300">Reset Sistem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: LAB PISTON GAS IDEAL (HUKUM 1)      -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h1" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-cylinder text-sky-500"></i> Lab: Gas Ideal (Hukum 1)</h2>
+            <p class="text-slate-500 mb-6">Eksperimen PV = nRT dan proses termodinamika pada gas silinder tertutup.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow h-[75%]">
+                <div class="lab-card flex flex-col">
+                    <div class="flex-grow relative flex justify-center items-center py-4 bg-slate-50 rounded-xl border mb-6">
+                        <div class="piston-wrapper">
+                            <div id="l1-piston" class="piston-head"><div class="piston-rod"></div></div>
+                            <div id="l1-gas" class="gas-volume"></div>
+                        </div>
+                    </div>
+                    
+                    <label class="flex justify-between text-sm font-bold mb-2">
+                        <span class="text-slate-600">Tarik Piston (Atur Volume)</span>
+                        <span id="l1-v-disp" class="text-sky-600">50 L</span>
+                    </label>
+                    <input type="range" id="l1-slider" min="20" max="100" value="50" class="w-full h-2 bg-slate-300 rounded-lg cursor-pointer accent-sky-500 mb-6">
+                    
+                    <div class="flex gap-3">
+                        <button id="l1-btn-heat" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-xl font-bold shadow transition active:scale-95"><i class="fa-solid fa-fire"></i> Tahan: Panaskan</button>
+                        <button id="l1-btn-cool" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl font-bold shadow transition active:scale-95"><i class="fa-solid fa-snowflake"></i> Tahan: Dinginkan</button>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col">
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-indigo-50 p-3 rounded-xl text-center border border-indigo-100">
+                            <div class="text-[10px] font-bold text-indigo-400 uppercase">Tekanan (P)</div>
+                            <div class="text-xl font-black text-indigo-700"><span id="l1-val-p">1.00</span></div>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-xl text-center border border-emerald-100">
+                            <div class="text-[10px] font-bold text-emerald-400 uppercase">Volume (V)</div>
+                            <div class="text-xl font-black text-emerald-700"><span id="l1-val-v">50.0</span></div>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-xl text-center border border-rose-100">
+                            <div class="text-[10px] font-bold text-rose-400 uppercase">Suhu (T)</div>
+                            <div class="text-xl font-black text-rose-700"><span id="l1-val-t">300</span></div>
+                        </div>
+                    </div>
+                    <div class="flex-grow w-full relative min-h-[250px]">
+                        <canvas id="pvChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: LAB ALIRAN KALOR (HUKUM 2 DASAR)    -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h2" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-thermometer-hot text-sky-500"></i> Lab: Arah Kalor (Hukum 2)</h2>
+            <p class="text-slate-500 mb-6">Pencapaian kesetimbangan termal melalui kontak konduktor pada sistem terisolasi.</p>
+            
+            <div class="lab-card flex-grow flex flex-col items-center justify-center relative p-10 bg-slate-900 border-none shadow-2xl min-h-[450px]">
+                <p id="h2-desc" class="text-slate-400 mb-10 text-center max-w-xl text-lg">Benda panas belum terhubung ke benda dingin.</p>
+
+                <div class="flex items-center justify-center gap-2 w-full max-w-2xl mb-12">
+                    <div id="h2-hot" class="w-32 h-40 bg-red-600 rounded-xl flex flex-col items-center justify-center text-white border-2 border-red-400 transition-colors duration-[2s] shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+                        <i class="fa-solid fa-fire text-3xl mb-2"></i>
+                        <span id="h2-t-hot" class="text-2xl font-bold">80°C</span>
+                    </div>
+                    
+                    <div class="flex-grow h-8 bg-slate-700 rounded-full relative overflow-hidden flex items-center justify-center">
+                        <div id="h2-flow" class="flex gap-4 text-red-400 text-2xl opacity-0 transition-opacity">
+                            <i class="fa-solid fa-chevron-right animate-pulse"></i>
+                            <i class="fa-solid fa-chevron-right animate-pulse" style="animation-delay: 0.2s"></i>
+                            <i class="fa-solid fa-chevron-right animate-pulse" style="animation-delay: 0.4s"></i>
+                        </div>
+                    </div>
+
+                    <div id="h2-cold" class="w-32 h-40 bg-blue-600 rounded-xl flex flex-col items-center justify-center text-white border-2 border-blue-400 transition-colors duration-[2s] shadow-[0_0_20px_rgba(59,130,246,0.4)]">
+                        <i class="fa-solid fa-snowflake text-3xl mb-2"></i>
+                        <span id="h2-t-cold" class="text-2xl font-bold">20°C</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button id="btn-h2-start" onclick="startH2()" class="bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition active:scale-95"><i class="fa-solid fa-link"></i> Buka Katup</button>
+                    <button id="btn-h2-reset" onclick="resetH2()" class="bg-slate-600 hover:bg-slate-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg hidden transition active:scale-95"><i class="fa-solid fa-rotate-left"></i> Reset Sistem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: LAB MESIN AC (HUKUM 2 LANJUTAN)     -->
+        <!-- ========================================== -->
+        <div id="tab-lab-ac" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-wind text-sky-500"></i> Lab: Mesin AC (Aplikasi H2)</h2>
+            <p class="text-slate-500 mb-6">Cara AC menekan Kalor mengalir melawan kodrat (dingin ke panas) menggunakan Kompresor.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow min-h-[400px]">
+                <div class="lab-card flex flex-col items-center justify-center bg-slate-900 border-none relative overflow-hidden p-0">
+                    <div class="w-full h-full flex flex-col lg:flex-row items-center justify-center p-8 gap-4 relative">
+                        
+                        <!-- Pipa Freon Penghubung -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;">
+                            <path d="M 30% 30% L 50% 50% L 50% 80%" fill="none" class="ac-pipe-flow pipe-cool" stroke="#60a5fa" stroke-width="6"/>
+                            <path d="M 70% 30% L 50% 50% L 50% 20%" fill="none" class="ac-pipe-flow pipe-heat" stroke="#f87171" stroke-width="6"/>
+                        </svg>
+
+                        <!-- Ruangan Dalam -->
+                        <div class="w-full lg:w-1/3 h-48 bg-blue-900 rounded-xl border-2 border-blue-700 flex flex-col items-center justify-center relative p-4 z-10 shadow-lg">
+                            <i id="ac-air-wave" class="fa-solid fa-wind text-blue-300 text-3xl absolute top-10 air-wave"></i>
+                            <span class="text-blue-200 font-bold mb-2 text-center text-xs uppercase tracking-widest mt-auto">Indoor Evaporator</span>
+                            <div class="text-3xl font-bold text-white mb-2" id="ac-t-indoor">28.0°C</div>
+                            <div class="text-[10px] text-blue-300 text-center">Menyerap Kalor (Qc)</div>
+                        </div>
+
+                        <!-- Kompresor Listrik -->
+                        <div class="w-24 h-24 lg:w-32 lg:h-32 bg-slate-800 rounded-full border-4 border-amber-500 flex flex-col items-center justify-center relative z-20 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+                            <i id="ac-fan" class="fa-solid fa-fan text-4xl text-slate-300 fan-spin"></i>
+                            <div id="ac-w-in" class="absolute -bottom-8 bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 transition-opacity">
+                                + Usaha (W)
+                            </div>
+                        </div>
+
+                        <!-- Ruangan Luar -->
+                        <div class="w-full lg:w-1/3 h-48 bg-red-900 rounded-xl border-2 border-red-700 flex flex-col items-center justify-center relative p-4 z-10 shadow-lg">
+                            <div class="absolute inset-2 border-4 border-slate-700 rounded-lg flex items-center justify-center overflow-hidden">
+                                <i id="ac-fan-out" class="fa-solid fa-fan text-6xl text-slate-800 opacity-50 fan-spin"></i>
+                            </div>
+                            <span class="text-red-200 font-bold mb-2 text-center text-xs uppercase tracking-widest mt-auto z-10 bg-red-900 px-2 rounded">Outdoor Kondensor</span>
+                            <div class="text-3xl font-bold text-white mb-2 z-10" id="ac-t-outdoor">32.0°C</div>
+                            <div class="text-[10px] text-red-300 text-center z-10 bg-red-900 px-1 rounded">Membuang Kalor (Qh)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-card flex flex-col justify-center bg-slate-50">
+                    <h3 class="font-bold text-xl mb-2 text-slate-800">Panel Kendali AC</h3>
+                    <p class="text-slate-600 text-sm mb-6 leading-relaxed">Secara alami panas mengalir ke dalam (32°C -> 28°C). Kompresor <strong class="text-amber-600">memaksa (Memberi Usaha W)</strong> agar kalor bisa dibuang ke luar yang lebih panas.</p>
+                    
+                    <div class="bg-indigo-50 border border-indigo-200 p-5 rounded-xl mb-6 shadow-inner">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="font-bold text-sm text-indigo-800">Kalor diserap (Qc)</span>
+                            <span id="ac-qc-arrows" class="text-blue-500 opacity-30 text-lg"><i class="fa-solid fa-angles-right"></i></span>
+                        </div>
+                        <div class="flex justify-between items-center mb-3 border-t border-indigo-200 pt-3">
+                            <span class="font-bold text-sm text-indigo-800">Usaha Kompresor (W)</span>
+                            <span id="ac-w-bolt" class="text-amber-500 opacity-30 text-lg"><i class="fa-solid fa-bolt"></i></span>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-indigo-200 pt-3">
+                            <span class="font-bold text-sm text-indigo-800">Kalor dibuang (Qh) = Qc + W</span>
+                            <span id="ac-qh-arrows" class="text-red-500 opacity-30 text-lg"><i class="fa-solid fa-fire"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button id="btn-toggle-ac" onclick="toggleAC()" class="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95"><i class="fa-solid fa-power-off"></i> Nyalakan AC</button>
+                        <button id="btn-reset-ac" onclick="resetAC()" class="py-4 px-6 bg-slate-500 hover:bg-slate-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: LAB SUHU NOL MUTLAK (HUKUM 3)       -->
+        <!-- ========================================== -->
+        <div id="tab-lab-h3" class="tab-section lab-container">
+            <h2 class="text-3xl font-bold mb-2"><i class="ph-fill ph-snowflake text-sky-500"></i> Lab: Suhu Nol Mutlak (Hukum 3)</h2>
+            <p class="text-slate-500 mb-6">Mengamati penurunan energi kinetik partikel gas ideal seiring mendekati 0 Kelvin secara dramatis.</p>
+            
+            <div class="flex flex-col lg:flex-row gap-8 flex-grow min-h-[500px] w-full">
+                <!-- Ruang Simulasi Diperlebar agar memuaskan -->
+                <div class="flex-grow lg:w-2/3 xl:w-3/4 lab-card p-0 overflow-hidden bg-slate-900 border-4 border-slate-700 relative flex items-center justify-center shadow-2xl min-h-[400px]">
+                    <!-- Background Glow untuk wadah gas -->
+                    <div id="h3-chamber" class="w-full h-full relative z-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 to-slate-900"></div>
+                    <!-- Efek Beku -->
+                    <div id="h3-freeze" class="absolute inset-0 bg-cyan-300/50 pointer-events-none opacity-0 transition-opacity duration-1000 mix-blend-overlay z-20"></div>
+                </div>
+
+                <!-- Kontrol Sempit di Kanan -->
+                <div class="w-full lg:w-1/3 xl:w-1/4 lab-card flex flex-col justify-center bg-slate-50 shrink-0">
+                    <div class="text-center mb-8">
+                        <div class="text-sm font-bold text-slate-500 uppercase tracking-widest">Suhu Chamber</div>
+                        <div class="text-6xl font-black text-sky-600 my-2 font-mono"><span id="h3-val">300</span> K</div>
+                        <div class="text-slate-400 font-medium" id="h3-val-c">26.85 °C</div>
+                    </div>
+                    
+                    <div class="mb-8 px-2">
+                        <label class="flex justify-between text-xs font-bold text-slate-600 mb-2">
+                            <span>0 K (Nol Mutlak)</span>
+                            <span>300 K (Normal)</span>
+                        </label>
+                        <input type="range" id="h3-slider" min="0" max="300" value="300" class="w-full h-3 bg-slate-300 rounded-lg cursor-pointer accent-sky-600">
+                    </div>
+
+                    <div class="bg-sky-100 p-5 rounded-xl text-sky-900 text-sm leading-relaxed border border-sky-200">
+                        <p id="h3-desc"><i class="fa-solid fa-info-circle mb-2 text-lg"></i> Pada suhu ruang (300K), molekul gas berenergi tinggi memantul dengan cepat. Geser suhu mendekati 0 K untuk melihat efek berhentinya gerakan kinetik secara total.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Main Content -->
+
+    <!-- CANVAS CORETAN OVERLAY -->
+    <canvas id="drawing-canvas"></canvas>
+
+    <div class="toolbar">
+        <div class="text-[10px] font-bold text-slate-400 uppercase mr-2 hidden md:block">Pena Layar</div>
+        
+        <button class="tb-btn active" id="mode-pointer" title="Kursor Normal (Geser Slide/Tombol)" onclick="setTool(false)">
+            <i class="fa-solid fa-arrow-pointer text-xl"></i>
+        </button>
+        <button class="tb-btn" id="mode-draw" title="Pena (Coret-coret Presentasi)" onclick="setTool(true)">
+            <i class="fa-solid fa-pen text-xl"></i>
+        </button>
+        <button class="tb-btn" title="Hapus Layar" onclick="clearCanvas()">
+            <i class="fa-solid fa-eraser text-xl text-red-400"></i>
+        </button>
+
+        <div class="color-picker" id="color-picker" style="opacity: 0.3; pointer-events: none;">
+            <div class="color-dot selected" style="background-color: #ef4444;" onclick="setColor('#ef4444', this)"></div>
+            <div class="color-dot" style="background-color: #38bdf8;" onclick="setColor('#38bdf8', this)"></div>
+            <div class="color-dot" style="background-color: #10b981;" onclick="setColor('#10b981', this)"></div>
+            <div class="color-dot" style="background-color: #f59e0b;" onclick="setColor('#f59e0b', this)"></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================
+           1. LOGIKA TAB, SLIDER MATERI & KEYBOARD NAVIGASI
+           ========================================================= */
+        let currentTab = 'tab-materi';
+        let currentSlide = 0;
+        const totalSlides = 5;
+        const slider = document.getElementById('materi-slider');
+        const arrowPrev = document.getElementById('arrow-prev');
+        const arrowNext = document.getElementById('arrow-next');
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            if(tabId === 'tab-materi') {
+                arrowPrev.style.display = 'flex'; arrowNext.style.display = 'flex';
+            } else {
+                arrowPrev.style.display = 'none'; arrowNext.style.display = 'none';
+                
+                // Redraw chart when entering Lab 1 to prevent sizing issues
+                if(tabId === 'tab-lab-h1' && window.l1Chart) {
+                    setTimeout(() => { window.l1Chart.resize(); }, 100);
+                }
+                
+                // Redraw particles heavily for Lab 3 to ensure perfect bounds
+                if(tabId === 'tab-lab-h3') {
+                    setTimeout(() => { initH3(); }, 150);
+                }
+            }
+        }
+
+        function updateSlider() { slider.style.transform = `translateX(-${currentSlide * 100}vw)`; }
+        function nextSlide() { if(currentSlide < totalSlides - 1) { currentSlide++; updateSlider(); } }
+        function prevSlide() { if(currentSlide > 0) { currentSlide--; updateSlider(); } }
+
+        window.addEventListener('keydown', (e) => {
+            if(!isDrawMode && currentTab === 'tab-materi') {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            }
+        });
+
+
+        /* =========================================================
+           2. LOGIKA MENGGAMBAR (DRAWING OVERLAY)
+           ========================================================= */
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawMode = false;
+        let isDrawing = false;
+        let lastX = 0, lastY = 0;
+        let strokeCol = '#ef4444';
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        function setTool(draw) {
+            isDrawMode = draw;
+            const cp = document.getElementById('color-picker');
+            if(draw) {
+                canvas.classList.add('active');
+                document.getElementById('mode-draw').classList.add('active');
+                document.getElementById('mode-pointer').classList.remove('active');
+                cp.style.opacity = '1'; cp.style.pointerEvents = 'auto';
+            } else {
+                canvas.classList.remove('active');
+                document.getElementById('mode-draw').classList.remove('active');
+                document.getElementById('mode-pointer').classList.add('active');
+                cp.style.opacity = '0.3'; cp.style.pointerEvents = 'none';
+            }
+        }
+
+        function setColor(c, el) {
+            strokeCol = c;
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function clearCanvas() { ctx.clearRect(0,0, canvas.width, canvas.height); }
+
+        function startDraw(e) { if(!isDrawMode) return; isDrawing = true; lastX = e.clientX || e.touches[0].clientX; lastY = e.clientY || e.touches[0].clientY; }
+        function drawLine(e) {
+            if(!isDrawing || !isDrawMode) return;
+            e.preventDefault();
+            let x = e.clientX || e.touches[0].clientX; let y = e.clientY || e.touches[0].clientY;
+            ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y);
+            ctx.strokeStyle = strokeCol; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+            lastX = x; lastY = y;
+        }
+        function endDraw() { isDrawing = false; }
+
+        canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', drawLine);
+        canvas.addEventListener('mouseup', endDraw); canvas.addEventListener('mouseout', endDraw);
+        canvas.addEventListener('touchstart', startDraw, {passive: false}); canvas.addEventListener('touchmove', drawLine, {passive: false}); canvas.addEventListener('touchend', endDraw);
+
+
+        /* =========================================================
+           3. LAB: SISTEM & LINGKUNGAN (+Q, -Q, +W, -W)
+           ========================================================= */
+        let sysQ = 0; let sysW = 0;
+        
+        function updateSysUI() {
+            let u = sysQ - sysW;
+            document.getElementById('math-q').innerText = sysQ;
+            document.getElementById('math-w').innerText = sysW;
+            document.getElementById('math-u').innerText = u + ' J';
+            document.getElementById('sys-u-val').innerText = 'U = ' + u + ' J';
+
+            const core = document.getElementById('sys-core');
+            let size = 150 + (sysW * 0.2); 
+            size = Math.max(100, Math.min(220, size));
+            
+            let r = 226, g = 232, b = 240;
+            if (sysQ > 0) { r = Math.min(255, 226 + sysQ); g = 232 - sysQ*0.5; b = 240 - sysQ*0.5; }
+            if (sysQ < 0) { b = Math.min(255, 240 - sysQ); r = 226 + sysQ*0.5; g = 232 + sysQ*0.5; }
+
+            core.style.width = size + 'px';
+            core.style.height = size + 'px';
+            core.style.backgroundColor = `rgb(${r},${g},${b})`;
+        }
+
+        function interactSys(type, val) {
+            let arrId = '';
+            if(type === 'q') { sysQ += val; arrId = val > 0 ? 'arr-q-in' : 'arr-q-out'; } 
+            else if (type === 'w') { sysW += val; arrId = val > 0 ? 'arr-w-out' : 'arr-w-in'; }
+            
+            const arr = document.getElementById(arrId);
+            arr.style.opacity = '1';
+            arr.style.transform = arr.style.transform.replace(/translate[XY]\([-0-9]+px\)/g, 'translateY(0) translateX(0)');
+            
+            setTimeout(() => {
+                arr.style.opacity = '0';
+                if(arr.classList.contains('in-q')) arr.style.transform = 'translateX(-50%) translateY(-20px)';
+                if(arr.classList.contains('out-q')) arr.style.transform = 'translateX(-50%) translateY(20px)';
+                if(arr.classList.contains('in-w')) arr.style.transform = 'translateY(-50%) translateX(-20px)';
+                if(arr.classList.contains('out-w')) arr.style.transform = 'translateY(-50%) translateX(20px)';
+            }, 600);
+            updateSysUI();
+        }
+
+        function resetSys() { sysQ = 0; sysW = 0; updateSysUI(); }
+
+
+        /* =========================================================
+           4. LAB: HUKUM 1 (PISTON GAS IDEAL)
+           ========================================================= */
+        const nR = 0.1666; 
+        let l1Data = { vol: 50, temp: 300, pres: 1.0 };
+        let l1History = [];
+        
+        function initChartL1() {
+            if(typeof Chart !== 'undefined' && !window.l1Chart) {
+                const ctxL1 = document.getElementById('pvChart').getContext('2d');
+                window.l1Chart = new Chart(ctxL1, {
+                    type: 'scatter',
+                    data: { datasets: [{ data: [{x:50, y:1}], borderColor: '#4f46e5', backgroundColor: '#4f46e5', showLine: true, pointRadius: 4, borderWidth: 2 }] },
+                    options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { min: 10, max: 110, title: {display:true, text:'Volume (L)'} }, y: { min: 0, max: 4, title: {display:true, text:'Tekanan (atm)'} } }, plugins:{legend:{display:false}} }
+                });
+            }
+        }
+
+        function updateL1() {
+            l1Data.pres = (nR * l1Data.temp) / l1Data.vol;
+            document.getElementById('l1-v-disp').innerText = l1Data.vol.toFixed(1) + ' L';
+            document.getElementById('l1-val-v').innerText = l1Data.vol.toFixed(1);
+            document.getElementById('l1-val-p').innerText = l1Data.pres.toFixed(2);
+            document.getElementById('l1-val-t').innerText = Math.round(l1Data.temp);
+
+            const pHead = document.getElementById('l1-piston'); const pGas = document.getElementById('l1-gas');
+            let perc = (l1Data.vol - 20) / 80;
+            let topPx = 50 + (1 - perc) * 130; 
+            if(pHead) pHead.style.top = topPx + 'px';
+            if(pGas) pGas.style.height = `calc(100% - ${topPx+20}px)`;
+
+            let tc = Math.max(0, Math.min(1, (l1Data.temp - 100)/700));
+            if(pGas) pGas.style.backgroundColor = `rgba(${Math.floor(tc*255)}, 0, ${Math.floor((1-tc)*255)}, 0.2)`;
+
+            l1History.push({x: l1Data.vol, y: l1Data.pres});
+            if(l1History.length > 40) l1History.shift();
+            if(window.l1Chart) { window.l1Chart.data.datasets[0].data = l1History; window.l1Chart.update(); }
+        }
+
+        const sliderL1 = document.getElementById('l1-slider');
+        if(sliderL1) sliderL1.addEventListener('input', (e) => { l1Data.vol = parseFloat(e.target.value); updateL1(); });
+        
+        let heatInt;
+        const btnHeat = document.getElementById('l1-btn-heat');
+        if(btnHeat) {
+            btnHeat.addEventListener('mousedown', () => { heatInt = setInterval(()=>{ if(l1Data.temp<800){ l1Data.temp+=4; updateL1();} }, 40); });
+            btnHeat.addEventListener('mouseup', () => { clearInterval(heatInt); }); 
+            btnHeat.addEventListener('mouseleave', () => { clearInterval(heatInt); });
+        }
+        const btnCool = document.getElementById('l1-btn-cool');
+        if(btnCool) {
+            btnCool.addEventListener('mousedown', () => { heatInt = setInterval(()=>{ if(l1Data.temp>100){ l1Data.temp-=4; updateL1();} }, 40); });
+            btnCool.addEventListener('mouseup', () => clearInterval(heatInt)); 
+            btnCool.addEventListener('mouseleave', () => clearInterval(heatInt));
+        }
+
+        /* =========================================================
+           5. LAB: HUKUM 2 (ALIRAN KALOR DASAR)
+           ========================================================= */
+        let h2Anim;
+        function startH2() {
+            document.getElementById('btn-h2-start').style.display = 'none';
+            document.getElementById('h2-flow').style.opacity = '1';
+            const th = document.getElementById('h2-t-hot'); const tc = document.getElementById('h2-t-cold');
+            const bh = document.getElementById('h2-hot'); const bc = document.getElementById('h2-cold');
+            let h = 80, c = 20;
+
+            h2Anim = setInterval(() => {
+                if(h > 50 && c < 50) {
+                    h -= 0.5; c += 0.5;
+                    th.innerText = Math.round(h) + '°C'; tc.innerText = Math.round(c) + '°C';
+                    bh.style.backgroundColor = `rgb(239, ${68 + (80-h)*3}, 68)`; bc.style.backgroundColor = `rgb(${59 + (c-20)*5}, 130, 246)`;
+                } else {
+                    clearInterval(h2Anim);
+                    document.getElementById('h2-flow').style.opacity = '0';
+                    document.getElementById('btn-h2-reset').style.display = 'block';
+                    document.getElementById('h2-desc').innerHTML = '<strong>Kesetimbangan Termal (50°C) Tercapai.</strong> Kalor berhenti mengalir.';
+                }
+            }, 60);
+        }
+        function resetH2() {
+            document.getElementById('btn-h2-start').style.display = 'block'; document.getElementById('btn-h2-reset').style.display = 'none';
+            document.getElementById('h2-t-hot').innerText = '80°C'; document.getElementById('h2-t-cold').innerText = '20°C';
+            document.getElementById('h2-hot').style.backgroundColor = 'rgb(220, 38, 38)'; document.getElementById('h2-cold').style.backgroundColor = 'rgb(37, 99, 235)';
+            document.getElementById('h2-desc').innerText = 'Sistem Terisolasi. Kalor akan mengalir secara alami dari benda bersuhu tinggi ke benda bersuhu rendah.';
+        }
+
+        /* =========================================================
+           6. LAB: MESIN PENDINGIN (AC) - HUKUM 2 LANJUTAN
+           ========================================================= */
+        let acIsOn = false; let acAnimInt;
+        let tIn = 28.0; let tOut = 32.0;
+
+        function toggleAC() {
+            acIsOn = !acIsOn;
+            const btn = document.getElementById('btn-toggle-ac');
+            const pipeFlows = document.querySelectorAll('.ac-pipe-flow');
+            const fans = document.querySelectorAll('.fan-spin');
+            const airWave = document.getElementById('ac-air-wave');
+            const win = document.getElementById('ac-w-in');
+            const qc = document.getElementById('ac-qc-arrows'); 
+            const qh = document.getElementById('ac-qh-arrows');
+
+            if(acIsOn) {
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i> Matikan AC';
+                btn.className = 'flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95';
+                
+                pipeFlows.forEach(el => el.classList.add('running'));
+                fans.forEach(el => el.classList.add('running'));
+                if(airWave) airWave.classList.add('active');
+                win.style.opacity = '1'; qc.style.opacity = '1'; qh.style.opacity = '1';
+
+                acAnimInt = setInterval(() => {
+                    if(tIn > 16) tIn -= 0.05; if(tOut < 38) tOut += 0.02; 
+                    document.getElementById('ac-t-indoor').innerText = tIn.toFixed(1) + '°C'; 
+                    document.getElementById('ac-t-outdoor').innerText = tOut.toFixed(1) + '°C';
+                }, 50);
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i> Nyalakan AC';
+                btn.className = 'flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold shadow-lg text-lg transition active:scale-95';
+                
+                pipeFlows.forEach(el => el.classList.remove('running'));
+                fans.forEach(el => el.classList.remove('running'));
+                if(airWave) airWave.classList.remove('active');
+                win.style.opacity = '0'; qc.style.opacity = '0.3'; qh.style.opacity = '0.3';
+                clearInterval(acAnimInt);
+            }
+        }
+
+        function resetAC() {
+            if(acIsOn) toggleAC(); 
+            tIn = 28.0; 
+            tOut = 32.0;
+            document.getElementById('ac-t-indoor').innerText = tIn.toFixed(1) + '°C'; 
+            document.getElementById('ac-t-outdoor').innerText = tOut.toFixed(1) + '°C';
+        }
+
+        /* =========================================================
+           7. LAB: HUKUM 3 (0 MUTLAK PARTIKEL)
+           ========================================================= */
+        let h3Particles = []; let h3Temp = 300; let h3AnimReq;
+        const h3Chamb = document.getElementById('h3-chamber');
+        let h3LoopRunning = false; // Pelindung agar loop animasi tidak bertumpuk
+
+        function initH3() {
+            if(!h3Chamb) return;
+            
+            // Gunakan fallback dimensi layar jika tab belum dirender sepenuhnya (mencegah blank)
+            let w = h3Chamb.clientWidth || (window.innerWidth * 0.7); 
+            let h = h3Chamb.clientHeight || 400;
+            
+            h3Chamb.innerHTML = ''; 
+            h3Particles = [];
+
+            // Titik tengah untuk efek "Menyebar" (Meledak dari tengah)
+            let startX = w / 2;
+            let startY = h / 2;
+
+            for(let i=0; i<150; i++){
+                let p = document.createElement('div'); 
+                p.className = 'particle'; 
+                h3Chamb.appendChild(p);
+                
+                // Kalkulasi arah menyebar acak 360 derajat
+                let angle = Math.random() * Math.PI * 2;
+                let speed = 12 + Math.random() * 18; // Kecepatan ledakan awal
+
+                h3Particles.push({ 
+                    el: p, 
+                    x: startX, 
+                    y: startY, 
+                    vx: Math.cos(angle) * speed, 
+                    vy: Math.sin(angle) * speed 
+                });
+            }
+            
+            // Mulai loop animasi permanen jika belum berjalan
+            if (!h3LoopRunning) {
+                h3LoopRunning = true;
+                animateH3();
+            }
+        }
+
+        function animateH3() {
+            // Selalu request frame berikutnya agar loop tidak pernah mati
+            h3AnimReq = requestAnimationFrame(animateH3);
+
+            // Hemat CPU: jangan update posisi jika tab 0 mutlak tidak sedang dibuka
+            if (currentTab !== 'tab-lab-h3') return;
+
+            let speedMult = h3Temp / 300; 
+            // Fallback memastikan dimensi selalu valid
+            let w = h3Chamb.clientWidth || (window.innerWidth * 0.7); 
+            let h = h3Chamb.clientHeight || 400;
+
+            h3Particles.forEach(p => {
+                p.x += p.vx * speedMult; 
+                p.y += p.vy * speedMult;
+                
+                // Pantulan dinding Chamber disesuaikan dimensi aktual
+                if(p.x <= 0) { p.x = 0; p.vx *= -1; }
+                else if(p.x >= w-12) { p.x = w-12; p.vx *= -1; }
+                
+                if(p.y <= 0) { p.y = 0; p.vy *= -1; }
+                else if(p.y >= h-12) { p.y = h-12; p.vy *= -1; }
+                
+                p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+
+                // Ubah glow saat mendingin menjadi kristal beku
+                if(h3Temp < 100) { 
+                    p.el.style.backgroundColor = '#bae6fd'; 
+                    p.el.style.boxShadow = '0 0 5px #7dd3fc'; 
+                } else { 
+                    p.el.style.backgroundColor = '#e0f2fe'; 
+                    p.el.style.boxShadow = '0 0 10px #38bdf8, 0 0 20px #0ea5e9'; 
+                }
+            });
+        }
+
+        const h3Slider = document.getElementById('h3-slider');
+        if(h3Slider) {
+            h3Slider.addEventListener('input', (e) => {
+                h3Temp = parseFloat(e.target.value);
+                document.getElementById('h3-val').innerText = h3Temp;
+                document.getElementById('h3-val-c').innerText = (h3Temp - 273.15).toFixed(2) + ' °C';
+                
+                if(h3Temp === 0) {
+                    document.getElementById('h3-desc').innerHTML = '<i class="fa-solid fa-info-circle mb-2 text-lg text-indigo-500"></i> <strong class="text-indigo-600">NOL MUTLAK TERCAPAI.</strong> Partikel gas membeku sempurna dan energi kinetik termal habis secara total.';
+                    document.getElementById('h3-freeze').style.opacity = '1';
+                } else {
+                    document.getElementById('h3-desc').innerHTML = '<i class="fa-solid fa-info-circle mb-2 text-lg"></i> Pada suhu ruang (300K), entropi tinggi, molekul gas berenergi tinggi memantul sangat cepat. Geser suhu mendekati 0 K untuk melihat efek berhentinya gerakan kinetik.';
+                    document.getElementById('h3-freeze').style.opacity = '0';
+                }
+            });
+        }
+
+        /* ==================== INIT SEMUA ==================== */
+        window.onload = () => {
+            setTimeout(() => { initChartL1(); updateL1(); }, 500); 
+            switchTab('tab-materi'); 
+            updateSysUI(); 
+            // Inisialisasi secara paksa di background agar siap dipakai
+            initH3();
+        };
+
+    </script>
+</body>
+</html>
